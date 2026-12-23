@@ -1,0 +1,60 @@
+<!-- pages/route/map.wxml -->
+<view class="page">
+  <!-- 全屏地图 -->
+  <map
+    class="full-map"
+    id="routeFullMap"
+    latitude="{{center.latitude}}"
+    longitude="{{center.longitude}}"
+    scale="{{mapScale}}"
+    markers="{{markers}}"
+    polyline="{{polyline}}"
+    show-location="{{true}}"
+    enable-rotate="{{true}}"
+    bindmarkertap="onMarkerTap"
+  ></map>
+
+  <!-- 顶部悬浮导航 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">{{routeName || '路线地图'}}</text>
+      <view class="nav-fit" bindtap="onFitAll">全览</view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <!-- 无点位 -->
+  <view class="empty-tip" wx:elif="{{!points.length}}">该路线暂未配置点位</view>
+
+  <!-- 底部点位浮层 -->
+  <scroll-view
+    class="sheet"
+    scroll-x
+    enable-flex
+    show-scrollbar="{{false}}"
+    scroll-into-view="{{scrollIntoView}}"
+    scroll-with-animation="{{true}}"
+  >
+    <view
+      class="p-card {{activeId === item.id ? 'active' : ''}}"
+      wx:for="{{points}}"
+      wx:key="id"
+      id="mp-{{item.id}}"
+      bindtap="onPointTap"
+      data-id="{{item.id}}"
+    >
+      <view class="p-head">
+        <view class="p-index">{{item.order}}</view>
+        <text class="p-name">{{item.name}}</text>
+      </view>
+      <text class="p-addr" wx:if="{{item.address}}">📍 {{item.address}}</text>
+      <text class="p-intro" wx:if="{{item.intro}}">{{item.intro}}</text>
+      <view class="p-nav" catchtap="onNavigate"
+            data-lat="{{item.latitude}}" data-lng="{{item.longitude}}"
+            data-name="{{item.name}}">导航前往</view>
+    </view>
+  </scroll-view>
+</view>

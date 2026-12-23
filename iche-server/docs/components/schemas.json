@@ -1,0 +1,919 @@
+{
+  "User": {
+    "type": "object",
+    "description": "用户信息（对应 user 表，已剔除敏感字段）",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 1
+      },
+      "openid": {
+        "type": "string",
+        "description": "微信 openid",
+        "example": "dev_openid_abc123"
+      },
+      "nickname": {
+        "type": "string",
+        "example": "非遗爱好者"
+      },
+      "avatar": {
+        "type": "string",
+        "description": "头像 URL",
+        "example": "/static/uploads/1730000000-123.png"
+      },
+      "gender": {
+        "type": "integer",
+        "description": "性别 0 未知 / 1 男 / 2 女",
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "example": 0
+      },
+      "phone": {
+        "type": "string",
+        "example": ""
+      },
+      "region": {
+        "type": "string",
+        "description": "所在地区",
+        "example": "苏州"
+      },
+      "bio": {
+        "type": "string",
+        "description": "个人简介",
+        "example": "热爱非遗的手艺人"
+      },
+      "created_at": {
+        "type": "string",
+        "description": "创建时间（dateStrings 模式，字符串返回）",
+        "example": "2026-01-01 10:00:00"
+      }
+    }
+  },
+  "HeritageListItem": {
+    "type": "object",
+    "description": "非遗列表项（列表接口精简字段）",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 1
+      },
+      "name": {
+        "type": "string",
+        "example": "苏绣"
+      },
+      "category": {
+        "type": "string",
+        "description": "分类：传统技艺 / 民俗 / 戏剧 等",
+        "example": "传统技艺"
+      },
+      "level": {
+        "type": "string",
+        "description": "级别：世界级 / 国家级 / 省级",
+        "example": "国家级"
+      },
+      "summary": {
+        "type": "string",
+        "description": "一句话简介",
+        "example": "一针一线，织就江南雅韵"
+      },
+      "cover": {
+        "type": "string",
+        "description": "封面图 URL",
+        "example": ""
+      },
+      "region": {
+        "type": "string",
+        "example": "苏州"
+      }
+    }
+  },
+  "Heritage": {
+    "allOf": [
+      {
+        "$ref": "#/HeritageListItem"
+      },
+      {
+        "type": "object",
+        "description": "非遗详情（追加长文与工艺字段）",
+        "properties": {
+          "intro": {
+            "type": "string",
+            "description": "详细介绍（长文）",
+            "example": "苏绣是……"
+          },
+          "gallery": {
+            "type": "string",
+            "description": "图集，JSON 数组字符串（如 `[\"url1\",\"url2\"]`）",
+            "example": "[\"/static/uploads/a.png\"]"
+          },
+          "origin": {
+            "type": "string",
+            "description": "历史渊源"
+          },
+          "skill": {
+            "type": "string",
+            "description": "制作技艺 / 工艺"
+          },
+          "inheritor": {
+            "type": "string",
+            "description": "代表性传承人（可空，待官方名录补录）"
+          },
+          "org": {
+            "type": "string",
+            "description": "保护单位"
+          },
+          "batch": {
+            "type": "string",
+            "description": "名录批次 / 名录名称，如「第一批国家级非物质文化遗产名录」"
+          },
+          "video_url": {
+            "type": "string",
+            "description": "宣传视频 URL"
+          },
+          "audio_url": {
+            "type": "string",
+            "description": "音频 URL（传承人口述 / 传统乐曲）"
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-01-01 10:00:00"
+          }
+        }
+      }
+    ]
+  },
+  "RouteListItem": {
+    "type": "object",
+    "description": "路线列表项",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 1
+      },
+      "name": {
+        "type": "string",
+        "example": "苏绣寻访一日游"
+      },
+      "category": {
+        "type": "string",
+        "description": "路线分类",
+        "example": "传统技艺"
+      },
+      "cover": {
+        "type": "string",
+        "description": "封面图 URL",
+        "example": ""
+      },
+      "duration": {
+        "type": "string",
+        "description": "建议时长文案",
+        "example": "3小时"
+      },
+      "distance": {
+        "type": "string",
+        "description": "里程(km)，DECIMAL 以字符串返回",
+        "example": "12.50"
+      },
+      "hot": {
+        "type": "integer",
+        "description": "热度（列表按它倒序）",
+        "example": 128
+      },
+      "created_at": {
+        "type": "string",
+        "example": "2026-01-01 10:00:00"
+      }
+    }
+  },
+  "Route": {
+    "allOf": [
+      {
+        "$ref": "#/RouteListItem"
+      },
+      {
+        "type": "object",
+        "description": "路线详情（追加路线介绍）",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "路线介绍长文"
+          }
+        }
+      }
+    ]
+  },
+  "Point": {
+    "type": "object",
+    "description": "地图点位",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 1
+      },
+      "name": {
+        "type": "string",
+        "example": "苏绣博物馆"
+      },
+      "heritage_id": {
+        "type": "integer",
+        "nullable": true,
+        "description": "关联非遗项目 id",
+        "example": 1
+      },
+      "latitude": {
+        "type": "string",
+        "description": "纬度，DECIMAL 以字符串返回",
+        "example": "31.298886"
+      },
+      "longitude": {
+        "type": "string",
+        "description": "经度，DECIMAL 以字符串返回",
+        "example": "120.585316"
+      },
+      "address": {
+        "type": "string",
+        "example": "苏州市姑苏区××路 1 号"
+      },
+      "intro": {
+        "type": "string",
+        "description": "点位介绍"
+      },
+      "cover": {
+        "type": "string",
+        "description": "封面图 URL",
+        "example": ""
+      }
+    }
+  },
+  "RoutePoint": {
+    "type": "object",
+    "description": "路线关联点位（在 Point 基础上附带非遗名与路线内排序）",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 1
+      },
+      "name": {
+        "type": "string",
+        "example": "苏绣博物馆"
+      },
+      "heritage_id": {
+        "type": "integer",
+        "nullable": true,
+        "example": 1
+      },
+      "latitude": {
+        "type": "string",
+        "example": "31.298886"
+      },
+      "longitude": {
+        "type": "string",
+        "example": "120.585316"
+      },
+      "intro": {
+        "type": "string",
+        "description": "点位介绍"
+      },
+      "address": {
+        "type": "string",
+        "example": "苏州市姑苏区××路 1 号"
+      },
+      "cover": {
+        "type": "string",
+        "example": ""
+      },
+      "heritage_name": {
+        "type": "string",
+        "nullable": true,
+        "description": "关联非遗项目名",
+        "example": "苏绣"
+      },
+      "sort": {
+        "type": "integer",
+        "description": "在路线中的排序（升序）",
+        "example": 1
+      }
+    }
+  },
+  "GeoCenter": {
+    "type": "object",
+    "nullable": true,
+    "description": "地图中心点（沿线点位经纬度均值；无有效点位时为 null）",
+    "properties": {
+      "latitude": {
+        "type": "number",
+        "format": "double",
+        "example": 31.298886
+      },
+      "longitude": {
+        "type": "number",
+        "format": "double",
+        "example": 120.585316
+      }
+    }
+  },
+  "QuestionListItem": {
+    "type": "object",
+    "description": "题目列表项（不含答案）",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 1
+      },
+      "title": {
+        "type": "string",
+        "example": "苏绣被列入哪一级非物质文化遗产名录？"
+      },
+      "type": {
+        "type": "string",
+        "description": "题型",
+        "enum": [
+          "单选题",
+          "多选题",
+          "判断题",
+          "简答题"
+        ],
+        "example": "单选题"
+      },
+      "category": {
+        "type": "string",
+        "description": "题目分类（对应非遗分类）",
+        "example": "传统技艺"
+      },
+      "difficulty": {
+        "type": "integer",
+        "description": "难度 1-5",
+        "minimum": 1,
+        "maximum": 5,
+        "example": 2
+      },
+      "created_at": {
+        "type": "string",
+        "example": "2026-01-01 10:00:00"
+      }
+    }
+  },
+  "Question": {
+    "type": "object",
+    "description": "题目详情（含选项与参考答案）",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 1
+      },
+      "title": {
+        "type": "string",
+        "example": "苏绣被列入哪一级非物质文化遗产名录？"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "单选题",
+          "多选题",
+          "判断题",
+          "简答题"
+        ],
+        "example": "单选题"
+      },
+      "category": {
+        "type": "string",
+        "example": "传统技艺"
+      },
+      "difficulty": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "example": 2
+      },
+      "options": {
+        "type": "string",
+        "nullable": true,
+        "description": "选项，JSON 数组字符串；判断题 / 简答题为空",
+        "example": "[{\"id\":\"A\",\"text\":\"世界级\"},{\"id\":\"B\",\"text\":\"国家级\"}]"
+      },
+      "answer": {
+        "type": "string",
+        "description": "参考答案（选项 id 或文本）",
+        "example": "B"
+      },
+      "analysis": {
+        "type": "string",
+        "nullable": true,
+        "description": "答案解析"
+      }
+    }
+  },
+  "RouteFavoriteItem": {
+    "type": "object",
+    "description": "路线收藏项（收藏表 JOIN 路线表）",
+    "properties": {
+      "favorite_id": {
+        "type": "integer",
+        "description": "收藏记录 id",
+        "example": 5
+      },
+      "route_id": {
+        "type": "integer",
+        "description": "体验路线 id",
+        "example": 1
+      },
+      "created_at": {
+        "type": "string",
+        "description": "收藏时间",
+        "example": "2026-01-01 10:00:00"
+      },
+      "name": {
+        "type": "string",
+        "description": "路线名称",
+        "example": "江南苏绣寻艺线"
+      },
+      "category": {
+        "type": "string",
+        "description": "路线分类",
+        "example": "传统技艺"
+      },
+      "cover": {
+        "type": "string",
+        "example": "/static/uploads/h1-1.jpg"
+      },
+      "duration": {
+        "type": "string",
+        "description": "行程时长",
+        "example": "2日"
+      },
+      "distance": {
+        "type": "number",
+        "description": "总里程（km）",
+        "example": 12.5
+      },
+      "summary": {
+        "type": "string",
+        "description": "路线简介（取自 route.description）",
+        "example": "从苏州绣坊到绣品博物馆，跟着绣娘走一遍苏绣的百年"
+      }
+    }
+  },
+  "FavoriteItem": {
+    "type": "object",
+    "description": "收藏项（收藏表 JOIN 非遗表）",
+    "properties": {
+      "favorite_id": {
+        "type": "integer",
+        "description": "收藏记录 id",
+        "example": 10
+      },
+      "heritage_id": {
+        "type": "integer",
+        "example": 1
+      },
+      "created_at": {
+        "type": "string",
+        "description": "收藏时间",
+        "example": "2026-01-01 10:00:00"
+      },
+      "name": {
+        "type": "string",
+        "description": "非遗名称",
+        "example": "苏绣"
+      },
+      "category": {
+        "type": "string",
+        "example": "传统技艺"
+      },
+      "cover": {
+        "type": "string",
+        "example": ""
+      },
+      "summary": {
+        "type": "string",
+        "example": "一针一线，织就江南雅韵"
+      },
+      "level": {
+        "type": "string",
+        "description": "非遗级别",
+        "example": "国家级"
+      },
+      "region": {
+        "type": "string",
+        "description": "所在地区",
+        "example": "苏州"
+      }
+    }
+  },
+  "NoteItem": {
+    "type": "object",
+    "description": "随笔记项",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 5
+      },
+      "title": {
+        "type": "string",
+        "example": "苏绣参观记录"
+      },
+      "content": {
+        "type": "string",
+        "example": "今天在博物馆看到了双面绣……"
+      },
+      "heritage_id": {
+        "type": "integer",
+        "nullable": true,
+        "description": "关联非遗项目（可空）",
+        "example": 1
+      },
+      "created_at": {
+        "type": "string",
+        "example": "2026-01-01 10:00:00"
+      },
+      "heritage_name": {
+        "type": "string",
+        "nullable": true,
+        "description": "关联非遗项目名",
+        "example": "苏绣"
+      }
+    }
+  },
+  "WrongQuestion": {
+    "allOf": [
+      {
+        "$ref": "#/Question"
+      },
+      {
+        "type": "object",
+        "description": "错题项（题目全量字段 + 最近作答时间）",
+        "properties": {
+          "last_at": {
+            "type": "string",
+            "description": "最近一次答错时间",
+            "example": "2026-01-01 10:00:00"
+          }
+        }
+      }
+    ]
+  },
+  "StudyStats": {
+    "type": "object",
+    "description": "答题统计（口径：每题取最近一次作答）",
+    "properties": {
+      "done": {
+        "type": "integer",
+        "description": "已作答题目数（去重）",
+        "example": 12
+      },
+      "correct": {
+        "type": "integer",
+        "description": "最近一次答对的题目数",
+        "example": 9
+      },
+      "wrong": {
+        "type": "integer",
+        "description": "最近一次答错的题目数（= 错题本数量）",
+        "example": 3
+      },
+      "total": {
+        "type": "integer",
+        "description": "累计作答次数（含重复练习）",
+        "example": 18
+      },
+      "points": {
+        "type": "integer",
+        "description": "答题积分（答对题数 × 10）",
+        "example": 90
+      },
+      "duration": {
+        "type": "integer",
+        "description": "累计作答耗时（秒）",
+        "example": 720
+      },
+      "studyText": {
+        "type": "string",
+        "description": "学习时长展示文案",
+        "example": "12 分钟"
+      },
+      "streak": {
+        "type": "integer",
+        "description": "连续打卡天数（以有答题记录的自然日计；今天没答但昨天答过仍保留）",
+        "example": 3
+      },
+      "todayDone": {
+        "type": "boolean",
+        "description": "今天是否已打卡",
+        "example": true
+      },
+      "recentDays": {
+        "type": "array",
+        "description": "最近 7 天打卡情况（含今天，用于打卡日历）",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "日期 YYYY-MM-DD",
+              "example": "2026-09-21"
+            },
+            "label": {
+              "type": "string",
+              "description": "展示用的 MM-DD",
+              "example": "09-21"
+            },
+            "done": {
+              "type": "boolean",
+              "description": "当天是否有答题记录",
+              "example": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "QuestionOptions": {
+    "type": "object",
+    "description": "题库字典（由数据聚合生成，非写死）",
+    "required": [
+      "types",
+      "categories"
+    ],
+    "properties": {
+      "types": {
+        "type": "array",
+        "description": "题型列表",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "单选题",
+          "判断题",
+          "简答题"
+        ]
+      },
+      "categories": {
+        "type": "array",
+        "description": "分类统计，按题目总数倒序",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "分类名（与非遗分类一致）",
+              "example": "传统技艺"
+            },
+            "total": {
+              "type": "integer",
+              "description": "该分类题目总数",
+              "example": 48
+            },
+            "auto": {
+              "type": "integer",
+              "description": "该分类下可自动判分的题量（单选 + 判断），闯关只用这些题",
+              "example": 36
+            }
+          }
+        }
+      }
+    }
+  },
+  "LoginResult": {
+    "type": "object",
+    "description": "登录结果",
+    "properties": {
+      "token": {
+        "type": "string",
+        "description": "JWT，后续放 Authorization: Bearer <token>",
+        "example": "eyJhbGciOiJIUzI1NiIs..."
+      },
+      "user": {
+        "$ref": "#/User"
+      }
+    }
+  },
+  "SubmitResult": {
+    "type": "object",
+    "description": "作答判定结果",
+    "properties": {
+      "questionId": {
+        "type": "integer",
+        "example": 1
+      },
+      "isCorrect": {
+        "type": "boolean",
+        "description": "本次是否答对",
+        "example": true
+      },
+      "correctAnswer": {
+        "type": "string",
+        "description": "标准答案",
+        "example": "B"
+      }
+    }
+  },
+  "UploadResult": {
+    "type": "object",
+    "description": "上传结果",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "可直接访问的静态路径",
+        "example": "/static/uploads/1730000000-123.png"
+      },
+      "filename": {
+        "type": "string",
+        "example": "1730000000-123.png"
+      }
+    }
+  },
+  "NoteCreated": {
+    "type": "object",
+    "description": "新建笔记返回",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "description": "新笔记 id",
+        "example": 6
+      }
+    }
+  },
+  "ApiResponse": {
+    "type": "object",
+    "description": "统一响应信封",
+    "required": [
+      "code",
+      "message",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "integer",
+        "description": "业务码，0 表示成功；非 0 为失败",
+        "example": 0
+      },
+      "message": {
+        "type": "string",
+        "description": "提示信息",
+        "example": "ok"
+      },
+      "data": {
+        "description": "业务数据，结构由各接口决定；无数据时为 null"
+      }
+    }
+  },
+  "ErrorResponse": {
+    "type": "object",
+    "description": "统一错误响应（data 恒为 null）",
+    "required": [
+      "code",
+      "message",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "integer",
+        "description": "错误码：400 / 401 / 404 / 500 / 502（502 为微信接口请求失败）",
+        "example": 400
+      },
+      "message": {
+        "type": "string",
+        "example": "参数错误"
+      },
+      "data": {
+        "description": "恒为 null",
+        "example": null
+      }
+    }
+  },
+  "HeritageOptions": {
+    "type": "object",
+    "description": "非遗筛选选项字典（由数据聚合生成，非写死）",
+    "required": [
+      "levels",
+      "categories"
+    ],
+    "properties": {
+      "levels": {
+        "type": "array",
+        "description": "级别字典，按行政层级排序（世界级 → 国家级 → 省级 → 市级）",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "世界级",
+          "国家级",
+          "省级",
+          "市级"
+        ]
+      },
+      "categories": {
+        "type": "array",
+        "description": "分类字典，按条目数倒序",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "传统技艺",
+          "民俗",
+          "传统戏剧"
+        ]
+      }
+    }
+  },
+  "RouteOptions": {
+    "type": "object",
+    "description": "路线筛选选项字典（由数据聚合生成，非写死）",
+    "required": [
+      "categories"
+    ],
+    "properties": {
+      "categories": {
+        "type": "array",
+        "description": "路线分类字典，按路线条数倒序",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "传统技艺",
+          "传统音乐",
+          "传统戏剧"
+        ]
+      }
+    }
+  },
+  "HeritageListData": {
+    "type": "object",
+    "description": "非遗列表分页数据",
+    "properties": {
+      "list": {
+        "type": "array",
+        "items": {
+          "$ref": "#/HeritageListItem"
+        }
+      },
+      "total": {
+        "type": "integer",
+        "description": "符合条件的总条数",
+        "example": 42
+      }
+    }
+  },
+  "RouteListData": {
+    "type": "object",
+    "properties": {
+      "list": {
+        "type": "array",
+        "items": {
+          "$ref": "#/RouteListItem"
+        }
+      },
+      "total": {
+        "type": "integer",
+        "example": 8
+      }
+    }
+  },
+  "PointListData": {
+    "type": "object",
+    "properties": {
+      "list": {
+        "type": "array",
+        "items": {
+          "$ref": "#/Point"
+        }
+      },
+      "total": {
+        "type": "integer",
+        "example": 120
+      }
+    }
+  },
+  "QuestionListData": {
+    "type": "object",
+    "properties": {
+      "list": {
+        "type": "array",
+        "items": {
+          "$ref": "#/QuestionListItem"
+        }
+      },
+      "total": {
+        "type": "integer",
+        "example": 60
+      }
+    }
+  },
+  "RoutePointsData": {
+    "type": "object",
+    "properties": {
+      "list": {
+        "type": "array",
+        "items": {
+          "$ref": "#/RoutePoint"
+        }
+      },
+      "center": {
+        "$ref": "#/GeoCenter"
+      }
+    }
+  }
+}

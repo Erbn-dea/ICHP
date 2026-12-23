@@ -1,0 +1,98 @@
+<!-- pages/detail/detail.wxml -->
+<view class="page">
+  <!-- 顶部导航 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">非遗详情</text>
+      <view class="nav-fav {{isFav ? 'on' : ''}}" bindtap="onToggleFav">
+        <text wx:if="{{isFav}}">❤</text>
+        <text wx:else>♡</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 骨架屏（加载时占位，避免「加载中」空屏跳动） -->
+  <view class="sk-detail" wx:if="{{loading}}">
+    <view class="sk-hero sk-shine"></view>
+    <view class="sk-block">
+      <view class="sk-line sk-shine"></view>
+      <view class="sk-line sk-shine"></view>
+      <view class="sk-line sk-line-short sk-shine"></view>
+    </view>
+  </view>
+
+  <!-- 内容 -->
+  <view class="content" wx:elif="{{view.name}}">
+    <!-- 头图：封面图（缺图/加载失败时回退渐变底） -->
+    <view class="hero">
+      <view class="hero-grad"></view>
+      <image class="hero-img" wx:if="{{view.cover && !coverError}}" src="{{view.cover}}" mode="aspectFill" binderror="onCoverError"></image>
+      <view class="hero-name">{{view.name}}</view>
+      <view class="hero-meta">
+        <text class="pill">{{view.level}}</text>
+        <text class="pill">{{view.category}}</text>
+        <text class="pill">{{view.region}}</text>
+      </view>
+    </view>
+
+    <!-- 一句话简介 -->
+    <view class="summary">
+      <text>{{view.summary}}</text>
+    </view>
+
+    <!-- 详细介绍 -->
+    <view class="section" wx:if="{{view.intro}}">
+      <view class="section-title">简介</view>
+      <text class="section-body">{{view.intro}}</text>
+    </view>
+
+    <!-- 起源/历史 -->
+    <view class="section" wx:if="{{view.origin}}">
+      <view class="section-title">历史渊源</view>
+      <text class="section-body">{{view.origin}}</text>
+    </view>
+
+    <!-- 技艺/特色 -->
+    <view class="section" wx:if="{{view.skill}}">
+      <view class="section-title">技艺特色</view>
+      <text class="section-body">{{view.skill}}</text>
+    </view>
+
+    <!-- 图集 -->
+    <view class="section" wx:if="{{view.gallery.length}}">
+      <view class="section-title">图集</view>
+      <scroll-view scroll-x class="gallery" show-scrollbar="{{false}}">
+        <image wx:for="{{view.gallery}}" wx:key="*this" src="{{item}}" mode="aspectFill" class="gallery-img" lazy-load></image>
+      </scroll-view>
+    </view>
+
+    <!-- 同类非遗推荐 -->
+    <view class="section" wx:if="{{similar.length}}">
+      <view class="section-title">同类非遗</view>
+      <scroll-view scroll-x class="similar" show-scrollbar="{{false}}">
+        <view class="similar-card" wx:for="{{similar}}" wx:key="id"
+              bindtap="goSimilar" data-id="{{item.id}}">
+          <text class="similar-name">{{item.name}}</text>
+          <text class="similar-meta">{{item.level}}{{item.region ? ' · ' + item.region : ''}}</text>
+          <text class="similar-desc">{{item.summary}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="actions">
+      <view class="btn-fav {{isFav ? 'on' : ''}}" bindtap="onToggleFav">
+        <text>{{isFav ? '❤ 已收藏' : '♡ 收藏'}}</text>
+      </view>
+      <view class="btn-note" bindtap="onAddNote">
+        <text>📝 记笔记</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 无数据 -->
+  <view class="empty" wx:elif="{{!loading}}">
+    <text>未找到该非遗项目</text>
+  </view>
+</view>

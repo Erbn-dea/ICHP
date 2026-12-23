@@ -1,0 +1,110 @@
+<!-- pages/search/search.wxml -->
+<view class="page">
+  <!-- 顶部：返回 + 输入框 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="search-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <view class="search-input">
+        <text class="search-icon">🔍</text>
+        <input
+          class="input"
+          value="{{keyword}}"
+          placeholder="搜索非遗项目、路线、地区"
+          placeholder-class="ph"
+          confirm-type="search"
+          focus="{{true}}"
+          bindinput="onInput"
+          bindconfirm="onConfirm"
+        />
+        <view class="clear" wx:if="{{keyword}}" bindtap="onClear">✕</view>
+      </view>
+      <text class="search-btn" bindtap="doSearch">搜索</text>
+    </view>
+  </view>
+
+  <!-- 未搜索：历史 + 热词 -->
+  <view class="panel" wx:if="{{!searched}}">
+    <view class="panel-head" wx:if="{{history.length}}">
+      <text class="panel-title">搜索历史</text>
+      <text class="panel-clear" bindtap="onClearHistory">清空</text>
+    </view>
+    <view class="chips" wx:if="{{history.length}}">
+      <view class="chip" wx:for="{{history}}" wx:key="*this"
+            bindtap="onWordTap" data-word="{{item}}">{{item}}</view>
+    </view>
+
+    <view class="panel-head">
+      <text class="panel-title">热门搜索</text>
+    </view>
+    <view class="chips">
+      <view class="chip hot" wx:for="{{hotWords}}" wx:key="*this"
+            bindtap="onWordTap" data-word="{{item}}">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <scroll-view class="result" scroll-y wx:else>
+    <view class="loading" wx:if="{{loading}}">搜索中…</view>
+
+    <block wx:elif="{{heritage.length || routes.length}}">
+      <!-- 非遗项目 -->
+      <view class="group" wx:if="{{heritage.length}}">
+        <view class="group-title">非遗项目 · {{heritage.length}}</view>
+        <view class="h-item" wx:for="{{heritage}}" wx:key="id"
+              bindtap="goHeritage" data-id="{{item.id}}">
+          <view class="h-cover"><text>{{item.letter}}</text></view>
+          <view class="h-info">
+            <view class="h-row">
+              <text class="h-name">{{item.name}}</text>
+              <text class="h-cat">{{item.category}}</text>
+            </view>
+            <text class="h-summary">{{item.summary}}</text>
+            <text class="h-meta" wx:if="{{item.level || item.region}}">{{item.level}} · {{item.region}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 体验路线 -->
+      <view class="group" wx:if="{{routes.length}}">
+        <view class="group-title">体验路线 · {{routes.length}}</view>
+        <view class="r-item" wx:for="{{routes}}" wx:key="id"
+              bindtap="goRoute" data-id="{{item.id}}">
+          <view class="r-top">
+            <text class="r-name">{{item.name}}</text>
+            <text class="r-tag">{{item.category}}</text>
+          </view>
+          <view class="r-meta">
+            <text wx:if="{{item.duration}}">🕓 {{item.duration}}</text>
+            <text wx:if="{{item.distance}}">📏 {{item.distance}}</text>
+          </view>
+          <text class="r-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 空态 + 为你推荐（不让用户走到死胡同） -->
+    <block wx:elif="{{!loading}}">
+      <view class="empty">
+        <text class="empty-icon">🔍</text>
+        <text class="empty-text">没有找到「{{queried}}」相关内容</text>
+        <text class="empty-tip">换个关键词试试，也可以看看下面这些</text>
+      </view>
+
+      <view class="group" wx:if="{{recommend.length}}">
+        <view class="group-title">为你推荐</view>
+        <view class="h-item" wx:for="{{recommend}}" wx:key="id"
+              bindtap="goHeritage" data-id="{{item.id}}">
+          <view class="h-cover"><text>{{item.letter}}</text></view>
+          <view class="h-info">
+            <view class="h-row">
+              <text class="h-name">{{item.name}}</text>
+              <text class="h-cat">{{item.category}}</text>
+            </view>
+            <text class="h-summary">{{item.summary}}</text>
+            <text class="h-meta" wx:if="{{item.level || item.region}}">{{item.level}} · {{item.region}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+  </scroll-view>
+</view>

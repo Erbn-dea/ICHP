@@ -1,0 +1,197 @@
+{
+  "paths": {
+    "/search/log": {
+      "post": {
+        "tags": [
+          "搜索"
+        ],
+        "summary": "上报搜索关键词",
+        "operationId": "searchLog",
+        "security": [],
+        "description": "记录一次搜索行为，作为「搜索热词」统计的数据来源。\n\n- **无需登录**：未登录也可调用（仅记录关键词与结果数）；若携带有效 token，\n  则一并记录用户 id（可选鉴权 —— token 缺失或无效都不会报错）。\n- 关键词会去除首尾空白并截断到 64 字符；关键词为空时直接返回 `logged: false`。\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "keyword"
+                ],
+                "properties": {
+                  "keyword": {
+                    "type": "string",
+                    "description": "搜索关键词",
+                    "example": "苏绣"
+                  },
+                  "resultCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "本次搜索命中的结果条数（非遗 + 路线）",
+                    "example": 3
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "记录结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "logged": {
+                          "type": "boolean",
+                          "description": "是否已记录（关键词为空时为 false）",
+                          "example": true
+                        },
+                        "keyword": {
+                          "type": "string",
+                          "description": "实际记录的关键词",
+                          "example": "苏绣"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/search/hot": {
+      "get": {
+        "tags": [
+          "搜索"
+        ],
+        "summary": "搜索热词",
+        "operationId": "searchHot",
+        "security": [],
+        "description": "返回搜索热词，供搜索页标签展示。\n\n统计规则：取近 `days` 天的搜索日志，按关键词出现次数倒序，且仅统计长度 2~12 字、\n不在无效词黑名单中的关键词（过长文本、单字、测试词不会被当成热词）。\n\n**真实数据不足时用预设词补齐**，保证冷启动（日志为空）时热词栏也不会空白。\n",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "返回条数，默认 8，上限 20",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 8
+            },
+            "example": 8
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "统计最近多少天，默认 30，上限 365",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365,
+              "default": 30
+            },
+            "example": 30
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "list": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "热词列表（真实统计 + 预设词补齐）",
+                          "example": [
+                            "苏绣",
+                            "昆曲",
+                            "剪纸",
+                            "京剧"
+                          ]
+                        },
+                        "real": {
+                          "type": "array",
+                          "description": "其中的真实统计词，按出现次数倒序",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "keyword": {
+                                "type": "string",
+                                "example": "苏绣"
+                              },
+                              "cnt": {
+                                "type": "integer",
+                                "description": "出现次数",
+                                "example": 4
+                              }
+                            }
+                          }
+                        },
+                        "presetCount": {
+                          "type": "integer",
+                          "description": "用预设词补齐的条数",
+                          "example": 4
+                        },
+                        "days": {
+                          "type": "integer",
+                          "description": "本次统计覆盖的天数",
+                          "example": 30
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    }
+  }
+}

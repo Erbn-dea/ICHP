@@ -1,0 +1,271 @@
+/* pages/note/note.wxss */
+page {
+  background: #f7f1e6;
+  height: 100%;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 顶部 */
+.nav-shell {
+  flex-shrink: 0;
+  background: #f8efde;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96rpx;
+  padding: 0 30rpx;
+  background: #f8efde;
+}
+
+.nav-back {
+  width: 80rpx;
+  font-size: 44rpx;
+  color: #3b2a1a;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #3b2a1a;
+}
+
+.nav-add {
+  width: 150rpx;
+  text-align: right;
+  font-size: 26rpx;
+  color: #b8541f;
+  font-weight: 500;
+}
+
+/* 加载/空态 */
+.loading,
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #b0a090;
+  font-size: 28rpx;
+}
+
+.empty-icon {
+  font-size: 90rpx;
+}
+
+.empty-text {
+  margin-top: 24rpx;
+  font-size: 30rpx;
+  color: #8a5a2b;
+}
+
+.empty-tip {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #c0a888;
+  text-align: center;
+  padding: 0 60rpx;
+}
+
+/* 列表 */
+.list {
+  flex: 1;
+  padding: 24rpx 30rpx 160rpx;
+  box-sizing: border-box;
+}
+
+.item {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 26rpx 26rpx 22rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 6rpx 20rpx rgba(139, 90, 43, 0.06);
+  display: flex;
+  align-items: center;
+}
+
+.item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-del {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: #c22d10;
+  background: #fdece8;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+}
+
+.item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.item-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2b1a0e;
+  flex: 1;
+  margin-right: 16rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-date {
+  font-size: 22rpx;
+  color: #c0a888;
+  flex-shrink: 0;
+}
+
+.item-content {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 26rpx;
+  color: #6b543c;
+  line-height: 1.6;
+  text-align: justify;
+}
+
+.item-tag {
+  margin-top: 14rpx;
+}
+
+.item-tag text {
+  font-size: 22rpx;
+  color: #b8541f;
+  background: #fdf2e3;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+/* 悬浮按钮 */
+.fab {
+  position: fixed;
+  right: 40rpx;
+  bottom: calc(60rpx + env(safe-area-inset-bottom));
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e08942, #b8541f);
+  color: #fff;
+  font-size: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 26rpx rgba(184, 84, 31, 0.4);
+  z-index: 5;
+}
+
+/* 弹层 */
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+}
+
+.editor {
+  width: 100%;
+  background: #fffaf2;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 30rpx 30rpx calc(30rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.editor-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #b8541f;
+}
+
+.editor-close {
+  font-size: 34rpx;
+  color: #999;
+  padding: 4rpx 12rpx;
+}
+
+.input {
+  background: #ffffff;
+  border: 2rpx solid #eadfc8;
+  border-radius: 14rpx;
+  height: 84rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  color: #3b2a1a;
+  margin-bottom: 18rpx;
+}
+
+.textarea {
+  width: 100%;
+  height: 300rpx;
+  background: #ffffff;
+  border: 2rpx solid #eadfc8;
+  border-radius: 14rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  color: #3b2a1a;
+  box-sizing: border-box;
+  line-height: 1.6;
+}
+
+.heritage-row {
+  margin-top: 18rpx;
+}
+
+.heritage-pick {
+  background: #f6ecd9;
+  border-radius: 14rpx;
+  padding: 20rpx 24rpx;
+  font-size: 26rpx;
+  color: #8a5a2b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.heritage-clear {
+  color: #c22d10;
+}
+
+.submit-btn {
+  margin-top: 28rpx;
+  height: 92rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #e08942, #b8541f);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  box-shadow: 0 8rpx 20rpx rgba(184, 84, 31, 0.3);
+}

@@ -1,0 +1,116 @@
+{
+  "Page": {
+    "name": "page",
+    "in": "query",
+    "required": false,
+    "description": "页码，从 1 开始；非法值回退为 1",
+    "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "example": 1
+  },
+  "PageSize": {
+    "name": "pageSize",
+    "in": "query",
+    "required": false,
+    "description": "每页条数，默认 10，上限 200（超出按 200 处理）",
+    "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 10
+    },
+    "example": 10
+  },
+  "PageSizeLarge": {
+    "name": "pageSize",
+    "in": "query",
+    "required": false,
+    "description": "每页条数，默认 20，上限 100（超出按 100 处理）",
+    "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20
+    },
+    "example": 20
+  },
+  "Keyword": {
+    "name": "keyword",
+    "in": "query",
+    "required": false,
+    "description": "模糊搜索关键词",
+    "schema": {
+      "type": "string"
+    },
+    "example": "苏绣"
+  },
+  "HeritageId": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "description": "非遗项目 id",
+    "schema": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "example": 1
+  },
+  "RouteId": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "description": "路线 id",
+    "schema": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "example": 1
+  },
+  "PointId": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "description": "点位 id",
+    "schema": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "example": 1
+  },
+  "QuestionId": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "description": "题目 id",
+    "schema": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "example": 1
+  },
+  "FavoriteHeritageId": {
+    "name": "heritageId",
+    "in": "path",
+    "required": true,
+    "description": "要取消收藏的非遗项目 id",
+    "schema": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "example": 1
+  },
+  "NoteId": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "description": "笔记 id（仅能删除本人笔记）",
+    "schema": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "example": 5
+  }
+}

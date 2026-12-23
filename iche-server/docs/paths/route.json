@@ -1,0 +1,203 @@
+{
+  "paths": {
+    "/route": {
+      "get": {
+        "tags": [
+          "体验路线"
+        ],
+        "summary": "路线列表",
+        "operationId": "routeList",
+        "security": [],
+        "description": "支持关键词（名称 / 介绍）与分类筛选，按 `hot` 倒序、再按 `created_at` 倒序分页返回。",
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/Keyword"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "路线分类（精确匹配 route.category）",
+            "schema": {
+              "type": "string"
+            },
+            "example": "传统技艺"
+          },
+          {
+            "$ref": "../components/parameters.json#/Page"
+          },
+          {
+            "$ref": "../components/parameters.json#/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/RouteListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/route/{id}": {
+      "get": {
+        "tags": [
+          "体验路线"
+        ],
+        "summary": "路线详情",
+        "operationId": "routeDetail",
+        "security": [],
+        "description": "按 id 返回路线基础信息与路线介绍长文。",
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/RouteId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/Route"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "404": {
+            "$ref": "../components/responses.json#/NotFound"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/route/{id}/points": {
+      "get": {
+        "tags": [
+          "体验路线"
+        ],
+        "summary": "路线沿线点位",
+        "operationId": "routePoints",
+        "security": [],
+        "description": "返回该路线按 `sort` 升序排列的所有点位（含关联非遗项目名），\n并附带回传 `center`（所有有效点位经纬度均值），供地图组件居中显示。\n路线无点位或点位缺少经纬度时 `center` 为 `null`。\n",
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/RouteId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/RoutePointsData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/route/options": {
+      "get": {
+        "tags": [
+          "体验路线"
+        ],
+        "summary": "路线分类选项字典",
+        "operationId": "routeOptions",
+        "security": [],
+        "description": "返回路线分类列表，**由 route 表实际数据聚合生成**（非前端写死），供前端动态渲染筛选标签，按路线条数倒序。\n数据中新增分类后标签会自动出现，避免出现「标签点了筛不出结果」的情况。\n",
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/RouteOptions"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,229 @@
+/* pages/my/profile.wxss */
+page {
+  background: #f7f1e6;
+  height: 100%;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 顶部 */
+.nav-shell {
+  flex-shrink: 0;
+  background: #f8efde;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96rpx;
+  padding: 0 30rpx;
+  background: #f8efde;
+}
+
+.nav-back {
+  width: 80rpx;
+  font-size: 44rpx;
+  color: #3b2a1a;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #3b2a1a;
+}
+
+.nav-holder {
+  width: 80rpx;
+}
+
+/* 加载 */
+.loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b0a090;
+  font-size: 28rpx;
+}
+
+/* 内容 */
+.content {
+  flex: 1;
+  padding: 30rpx 30rpx 40rpx;
+  box-sizing: border-box;
+}
+
+/* 头像 */
+.avatar-row {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 6rpx 40rpx;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 50%;
+  border: 4rpx solid #ffffff;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(196, 124, 59, 0.25);
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.avatar-text {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 68rpx;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #e08942 0%, #b8541f 100%);
+}
+
+.avatar-edit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42rpx;
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-tip {
+  margin-left: 28rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.tip-main {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #3b2a1a;
+}
+
+.tip-sub {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #b0a090;
+}
+
+/* 表单分组 */
+.group {
+  background: #ffffff;
+  border-radius: 22rpx;
+  padding: 0 30rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 6rpx 24rpx rgba(139, 90, 43, 0.06);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f3e4cf;
+}
+
+.field:last-child {
+  border-bottom: none;
+}
+
+.field.column {
+  display: block;
+}
+
+.field-label {
+  font-size: 30rpx;
+  color: #3b2a1a;
+  flex-shrink: 0;
+  width: 160rpx;
+}
+
+.field-input {
+  flex: 1;
+  text-align: right;
+  font-size: 30rpx;
+  color: #2b1a0e;
+}
+
+.field-value {
+  display: flex;
+  align-items: center;
+}
+
+.val {
+  font-size: 30rpx;
+  color: #2b1a0e;
+}
+
+.ph-text {
+  color: #c0a888;
+}
+
+.arrow {
+  margin-left: 12rpx;
+  font-size: 34rpx;
+  color: #c9a87a;
+}
+
+.ph {
+  color: #c0a888;
+}
+
+.field-textarea {
+  width: 100%;
+  height: 180rpx;
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #2b1a0e;
+  line-height: 1.6;
+}
+
+.counter {
+  display: block;
+  text-align: right;
+  font-size: 22rpx;
+  color: #c0a888;
+  margin-top: 8rpx;
+}
+
+/* 保存按钮 */
+.save-btn {
+  margin-top: 40rpx;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #e08942, #b8541f);
+  border-radius: 999rpx;
+  padding: 26rpx 0;
+  box-shadow: 0 10rpx 24rpx rgba(184, 84, 31, 0.3);
+}
+
+.save-btn.disabled {
+  opacity: 0.6;
+}
+
+.bottom-safe {
+  height: 40rpx;
+}

@@ -1,0 +1,37 @@
+<!-- pages/auth/login.wxml -->
+<view class="page">
+  <!-- 顶部导航 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">登录</text>
+      <view class="nav-holder"></view>
+    </view>
+  </view>
+
+  <!-- 品牌区 -->
+  <view class="hero">
+    <view class="logo">🏮</view>
+    <text class="hero-title">非遗小百科</text>
+    <text class="hero-sub">登录后，收藏、答题记录与学习成就会保存到你的账号</text>
+  </view>
+
+  <!-- 只有一种登录方式：微信快捷登录 -->
+  <view class="btn-wrap">
+    <view class="wx-btn {{logging ? 'disabled' : ''}}" bindtap="onWxLogin">
+      <text class="wx-icon">💬</text>
+      <text>{{logging ? '登录中…' : '微信快捷登录'}}</text>
+    </view>
+    <text class="tip">一键登录，不用填任何信息</text>
+    <view class="points">
+      <text class="point">· 仅获取你的微信标识，用于区分用户</text>
+      <text class="point">· 不会获取头像、手机号等额外信息</text>
+      <text class="point">· 账号内仅保存收藏、答题记录等学习数据</text>
+    </view>
+  </view>
+
+  <!-- 游客入口 -->
+  <view class="guest" bindtap="onBack">
+    <text>暂不登录，先逛逛</text>
+  </view>
+</view>

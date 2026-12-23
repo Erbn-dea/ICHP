@@ -1,0 +1,48 @@
+<!-- pages/my/achievement.wxml -->
+<view class="page">
+  <!-- 顶部 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">证书成就</text>
+      <view class="nav-holder"></view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <scroll-view class="content" scroll-y wx:else>
+    <!-- 成就进度卡 -->
+    <view class="hero">
+      <view class="hero-icon">🏅</view>
+      <view class="hero-info">
+        <text class="hero-title">已解锁 {{unlockedNum}} / {{totalNum}} 枚徽章</text>
+        <view class="hero-bar">
+          <view class="hero-bar-fill" style="width: {{totalNum ? (unlockedNum / totalNum * 100) : 0}}%;"></view>
+        </view>
+        <text class="hero-sub">积分 {{points}} · 已答 {{done}} 题 · 正确率 {{accuracy}}%</text>
+      </view>
+    </view>
+
+    <!-- 徽章墙 -->
+    <view class="badge-grid">
+      <view class="badge {{item.unlocked ? 'on' : ''}}"
+            wx:for="{{badges}}" wx:key="key"
+            bindtap="onBadgeTap"
+            data-name="{{item.name}}" data-desc="{{item.desc}}" data-unlocked="{{item.unlocked}}">
+        <view class="badge-icon">{{item.icon}}</view>
+        <text class="badge-name">{{item.name}}</text>
+        <text class="badge-desc">{{item.desc}}</text>
+
+        <!-- 未解锁显示进度条 -->
+        <view class="badge-progress" wx:if="{{!item.unlocked}}">
+          <view class="badge-progress-fill" style="width: {{item.percent}}%;"></view>
+        </view>
+        <text class="badge-state" wx:else>已达成</text>
+      </view>
+    </view>
+
+    <view class="bottom-safe"></view>
+  </scroll-view>
+</view>

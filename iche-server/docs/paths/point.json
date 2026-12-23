@@ -1,0 +1,166 @@
+{
+  "paths": {
+    "/point": {
+      "get": {
+        "tags": [
+          "地图点位"
+        ],
+        "summary": "点位列表",
+        "operationId": "pointList",
+        "security": [],
+        "description": "支持关键词与「地图可视区」经纬度范围筛选，按 id 升序分页。\n\n**范围筛选为全有或全无**：`minLat` / `maxLat` / `minLng` / `maxLng`\n四个参数必须同时传入才会生效，否则忽略范围条件返回全部点位。\n",
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/Keyword"
+          },
+          {
+            "name": "minLat",
+            "in": "query",
+            "required": false,
+            "description": "可视区最小纬度（需与其他三个范围参数同时传入）",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 31.1
+          },
+          {
+            "name": "maxLat",
+            "in": "query",
+            "required": false,
+            "description": "可视区最大纬度",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 31.5
+          },
+          {
+            "name": "minLng",
+            "in": "query",
+            "required": false,
+            "description": "可视区最小经度",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 120.4
+          },
+          {
+            "name": "maxLng",
+            "in": "query",
+            "required": false,
+            "description": "可视区最大经度",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 120.8
+          },
+          {
+            "$ref": "../components/parameters.json#/Page"
+          },
+          {
+            "$ref": "../components/parameters.json#/PageSizeLarge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/PointListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/point/{id}": {
+      "get": {
+        "tags": [
+          "地图点位"
+        ],
+        "summary": "点位详情",
+        "operationId": "pointDetail",
+        "security": [],
+        "description": "按 id 返回点位详情，并附带关联非遗项目名称 `heritage_name`。",
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/PointId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "../components/schemas.json#/Point"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "heritage_name": {
+                              "type": "string",
+                              "nullable": true,
+                              "description": "关联非遗项目名",
+                              "example": "苏绣"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "404": {
+            "$ref": "../components/responses.json#/NotFound"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,408 @@
+/* pages/route/route.wxss */
+page {
+  background-color: #f5f0ea;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f5f0ea;
+}
+
+/* ===== 搜索框 ===== */
+.search-box {
+  margin: 20rpx 30rpx 16rpx;
+  background: #ffffff;
+  border-radius: 48rpx;
+  padding: 20rpx 50rpx 20rpx 50rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
+  border: 2rpx solid rgba(200, 155, 104, 0.10);
+  transition: border-color 0.3s;
+}
+
+.search-box:active {
+  border-color: rgba(200, 155, 104, 0.30);
+}
+
+.search-icon {
+  font-size: 28rpx;
+}
+
+.search-placeholder {
+  color: #b0a090;
+  font-size: 28rpx;
+}
+
+/* ===== 地图容器 ===== */
+.map-wrap {
+  margin: 0 30rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+  position: relative;
+  transition: height 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.map-wrap map {
+  width: 100%;
+  height: 320rpx;
+  display: block;
+}
+
+.map-mask {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16rpx 0 12rpx;
+  text-align: center;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.15));
+  color: #fff;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+}
+
+/* 全屏地图入口 */
+.map-full {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  background: rgba(255, 255, 255, 0.92);
+  color: #b8541f;
+  font-size: 22rpx;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.12);
+}
+
+.map-full:active {
+  transform: scale(0.94);
+}
+
+/* 附近非遗入口（地图左上角） */
+.map-nearby {
+  position: absolute;
+  top: 16rpx;
+  left: 16rpx;
+  background: rgba(255, 255, 255, 0.92);
+  color: #b8541f;
+  font-size: 22rpx;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.12);
+}
+
+.map-nearby:active {
+  transform: scale(0.94);
+}
+
+/* ===== 筛选标签 ===== */
+.tag-scroll {
+  padding: 20rpx 30rpx 12rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: 88rpx;
+}
+
+.tag-item {
+  display: inline-block;
+  padding: 12rpx 32rpx;
+  margin-right: 16rpx;
+  background: #ffffff;
+  border-radius: 40rpx;
+  font-size: 26rpx;
+  color: #666;
+  transition: all 0.3s ease;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.tag-item.active {
+  background: linear-gradient(135deg, #c89b68, #b8845a);
+  color: #fff;
+  box-shadow: 0 4rpx 16rpx rgba(200, 155, 104, 0.30);
+  transform: scale(1.02);
+}
+
+.tag-item:active {
+  transform: scale(0.94);
+}
+
+/* ===== 路线列表 ===== */
+.list-wrap {
+  flex: 1;
+  padding: 0 30rpx 40rpx;
+  overflow-y: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 30rpx 20rpx 4rpx;   /* 右侧留足空间 */
+}
+
+.list-count {
+  font-size: 24rpx;
+  color: #b0a090;
+  flex-shrink: 0;
+}
+
+.list-sort {
+  font-size: 24rpx;
+  color: #c89b68;
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-right: 10rpx;
+}
+
+
+/* ===== 路线卡片 ===== */
+.route-card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  margin-bottom: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 封面图 */
+.route-cover {
+  width: 100%;
+  height: 320rpx;               /* 从 200rpx 增至 320rpx，图片区域更充足 */
+  background-size: cover;        /* 保持覆盖，但高度增加，裁剪减少 */
+  background-position: center;   /* 居中裁剪，保证核心内容可见 */
+  background-repeat: no-repeat;
+  position: relative;
+  background-color: #e8ddd0;     /* 图片加载时的占位底色 */
+  overflow: hidden;
+}
+
+/* 封面图（懒加载，绝对定位铺满，失败/缺图时露出占位底色） */
+.route-cover-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.route-duration {
+  position: absolute;
+  bottom: 16rpx;
+  right: 16rpx;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8rpx);
+  color: #fff;
+  font-size: 22rpx;
+  padding: 4rpx 20rpx;
+  border-radius: 20rpx;
+}
+
+/* 卡片主体 */
+.route-body {
+  padding: 24rpx 28rpx 28rpx;
+}
+
+.route-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+}
+
+.route-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #3d2c1e;
+  flex: 1;
+  line-height: 1.4;
+}
+
+.route-fav {
+  font-size: 36rpx;
+  padding-left: 16rpx;
+  flex-shrink: 0;
+}
+
+.route-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx 24rpx;
+  margin-bottom: 14rpx;
+}
+
+.meta-item {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.route-desc {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 16rpx;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 点位标签 */
+.route-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.route-tag {
+  background: #f5f0ea;
+  color: #8a7a6a;
+  font-size: 22rpx;
+  padding: 4rpx 20rpx;
+  border-radius: 20rpx;
+}
+
+/* 底部操作栏 */
+.route-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn-detail {
+  flex: 2;
+  text-align: center;
+  background: linear-gradient(135deg, #c89b68, #b8845a);
+  color: #fff;
+  border-radius: 12rpx;
+  padding: 18rpx 0;
+  font-size: 26rpx;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+
+.btn-detail:active {
+  opacity: 0.8;
+}
+
+.btn-fav {
+  flex: 1;
+  text-align: center;
+  border: 2rpx solid #c89b68;
+  color: #c89b68;
+  border-radius: 12rpx;
+  padding: 18rpx 0;
+  font-size: 26rpx;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  background: transparent;
+}
+
+.btn-fav:active {
+  transform: scale(0.94);
+}
+
+.btn-fav.active {
+  background: linear-gradient(135deg, #c89b68, #b8845a);
+  color: #fff;
+  border-color: #c89b68;
+}
+
+/* ===== 加载更多 ===== */
+.load-more {
+  text-align: center;
+  padding: 32rpx 0;
+  color: #ccc;
+  font-size: 24rpx;
+  letter-spacing: 4rpx;
+}
+
+/* ===== 空状态 ===== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.empty-hint {
+  font-size: 26rpx;
+  color: #b0a090;
+}
+
+/* ===== 骨架屏 ===== */
+.sk-route {
+  margin-bottom: 24rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+
+.sk-cover {
+  height: 320rpx;
+  background: #e8ddd0;
+}
+
+.sk-body {
+  padding: 28rpx;
+}
+
+.sk-line {
+  height: 28rpx;
+  border-radius: 8rpx;
+  background: #eee4d5;
+}
+
+.sk-line + .sk-line {
+  margin-top: 18rpx;
+}
+
+.sk-line-short {
+  width: 55%;
+}
+
+.sk-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.sk-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+  animation: sk-sweep 1.2s ease-in-out infinite;
+}
+
+@keyframes sk-sweep {
+  0% { left: -60%; }
+  100% { left: 120%; }
+}

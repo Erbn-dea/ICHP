@@ -1,0 +1,168 @@
+<!-- pages/index/index.wxml -->
+<view class="container">
+  <!-- ===== 顶部搜索栏 ===== -->
+  <view class="search-bar">
+    <view class="search-input" bindtap="onSearchTap">
+      <image class="search-icon" src="{{images.search}}" mode="aspectFit"></image>
+      <text>搜索非遗项目、传承人</text>
+    </view>
+  </view>
+
+  <!-- ===== Banner ===== -->
+  <view class="banner">
+    <swiper indicator-dots="{{true}}" circular autoplay="{{true}}" interval="3000" indicator-color="rgba(255,255,255,0.5)" indicator-active-color="{{colors.primary}}">
+      <swiper-item wx:for="{{bannerList}}" wx:key="id">
+        <!-- 渐变底（图片缺失/加载失败时兜底，不留白块） -->
+        <view class="banner-fallback"></view>
+        <image src="{{item.image}}" mode="aspectFill" binderror="onBannerError" data-index="{{index}}" wx:if="{{!item.imageError}}"></image>
+        <view class="banner-mask">
+          <text class="banner-title">{{item.title}}</text>
+          <text class="banner-desc">{{item.desc}}</text>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- ===== 两大功能图标（收藏夹 + 随手笔记） ===== -->
+  <view class="func-grid">
+    <view class="func-item" wx:for="{{funcList}}" wx:key="id" bindtap="onFuncTap" data-type="{{item.type}}">
+      <view class="func-icon" style="background: {{item.bgColor}};">
+        <image src="{{item.icon}}" mode="aspectFill"></image>
+      </view>
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+
+  <!-- ===== 分类筛选（单行横滑 + 下拉面板） ===== -->
+  <view class="category-wrap">
+    <view class="sec-head">
+      <text class="sec-title">分类筛选</text>
+      <text class="sec-count">共 {{cardList.length}} 项</text>
+    </view>
+    <view class="filter-bar">
+      <scroll-view class="filter-scroll" scroll-x show-scrollbar="{{false}}" scroll-into-view="{{filterScrollTo}}">
+        <view class="filter-inner">
+          <view class="tag {{item.active ? 'active' : ''}}"
+                wx:for="{{categoryList}}" wx:key="id"
+                id="ftag-{{index}}"
+                bindtap="onTagTap" data-index="{{index}}">
+            {{item.name}}
+          </view>
+        </view>
+      </scroll-view>
+      <view class="filter-more" bindtap="onFilterToggle">
+        <text>筛选</text>
+        <text class="filter-arrow">{{filterOpen ? '▴' : '▾'}}</text>
+      </view>
+    </view>
+
+    <!-- 下拉面板：展示全部级别与分类，选完自动收起 -->
+    <view class="filter-panel" wx:if="{{filterOpen}}">
+      <view class="filter-panel-mask" bindtap="onFilterToggle"></view>
+      <view class="filter-panel-body">
+        <view class="filter-group-title">级别</view>
+        <view class="filter-grid">
+          <view class="filter-opt {{item.active ? 'active' : ''}}"
+                wx:for="{{levelList}}" wx:key="id"
+                bindtap="onTagTap" data-index="{{item.index}}">
+            {{item.name}}
+          </view>
+        </view>
+        <view class="filter-group-title" wx:if="{{categoryOnlyList.length}}">项目分类</view>
+        <view class="filter-grid" wx:if="{{categoryOnlyList.length}}">
+          <view class="filter-opt {{item.active ? 'active' : ''}}"
+                wx:for="{{categoryOnlyList}}" wx:key="id"
+                bindtap="onTagTap" data-index="{{item.index}}">
+            {{item.name}}
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 骨架屏（首次加载 / 切换分类时，避免白屏与跳动） -->
+  <view class="sk-row" wx:if="{{loadingHeritage}}">
+    <view class="sk-card" wx:for="{{[1,2,3]}}" wx:key="*this">
+      <view class="sk-cover sk-shine"></view>
+      <view class="sk-line sk-shine"></view>
+      <view class="sk-line sk-line-short sk-shine"></view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:elif="{{cardList.length === 0}}">
+    <text class="empty-icon">🏮</text>
+    <text class="empty-text">该分类下暂无非遗项目</text>
+    <text class="empty-hint">换个分类标签，或点「全部」看看</text>
+  </view>
+
+  <!-- 卡片区域（横向滑动浏览） -->
+  <scroll-view class="card-row" scroll-x enable-flex show-scrollbar="{{false}}" wx:else>
+    <view class="card-item" wx:for="{{cardList}}" wx:key="id">
+      <view class="flip-container {{item.flipped ? 'flipped' : ''}}" bindtap="onCardFlip" data-index="{{index}}">
+        <!-- 正面：渐变底 + 非遗名称 -->
+        <view class="card-front">
+          <view class="card-cover">
+            <text class="cover-text">{{item.coverText || item.name}}</text>
+          </view>
+        </view>
+        <!-- 背面：非遗详情 -->
+        <view class="card-back">
+          <!-- 背面顶部装饰区：无配图时露出橙色渐变底，有配图时图上再罩一层橙色保色调统一 -->
+          <view class="back-bg">
+            <view class="back-bg-wash"></view>
+            <image class="back-bg-img" wx:if="{{images.aftercard}}" src="{{images.aftercard}}" mode="aspectFill" lazy-load></image>
+            <view class="back-bg-tint"></view>
+          </view>
+          <view class="card-info-overlay">
+            <text class="card-tag">{{item.level}} · {{item.category}}</text>
+            <text class="card-name">{{item.name}}</text>
+            <text class="card-desc">{{item.shortDesc}}</text>
+            <view class="card-detail-link" catchtap="goDetail" data-id="{{item.id}}" data-name="{{item.name}}">
+              <text>查看详情 ›</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 猜你喜欢 / 热门推荐（横向滚动；已登录按收藏偏好，未登录为热门内容） -->
+  <view class="rec-wrap" wx:if="{{recommend.length}}">
+    <view class="sec-head">
+      <text class="sec-title">{{recTitle}}</text>
+      <text class="sec-count">共 {{recommend.length}} 项</text>
+    </view>
+    <scroll-view class="rec-row" scroll-x show-scrollbar="{{false}}">
+      <view class="rec-card" wx:for="{{recommend}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+        <text class="rec-name">{{item.name}}</text>
+        <text class="rec-meta">{{item.level}}{{item.category ? ' · ' + item.category : ''}}</text>
+        <text class="rec-desc">{{item.summary}}</text>
+        <view class="rec-more"><text>查看详情 ›</text></view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="bottom-safe"></view>
+
+  <!-- 新手引导（仅首次进入展示，关闭后写本地标记） -->
+  <view class="guide-mask" wx:if="{{guideVisible}}" catchtouchmove="noop">
+    <view class="guide-card">
+      <text class="guide-title">欢迎来到非遗小百科</text>
+      <text class="guide-sub">三步上手，30 秒就能玩起来</text>
+      <view class="guide-item">
+        <text class="guide-no">1</text>
+        <text class="guide-text">左右滑动浏览非遗卡片，点一下卡片会翻到背面看简介</text>
+      </view>
+      <view class="guide-item">
+        <text class="guide-no">2</text>
+        <text class="guide-text">顶部标签可按「级别 / 十大分类」筛选，想找具体的就用搜索</text>
+      </view>
+      <view class="guide-item">
+        <text class="guide-no">3</text>
+        <text class="guide-text">题库里有刷题、答题闯关和错题强化，路线页还能看「附近非遗」</text>
+      </view>
+      <view class="guide-btn" bindtap="onGuideClose">开始探索</view>
+    </view>
+  </view>
+</view>

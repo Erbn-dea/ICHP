@@ -1,0 +1,86 @@
+<!-- pages/my/record.wxml -->
+<view class="page">
+  <!-- 顶部 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">学习记录</text>
+      <view class="nav-holder"></view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <scroll-view class="content" scroll-y wx:else>
+    <!-- 概览卡 -->
+    <view class="overview">
+      <view class="ov-main">
+        <text class="ov-num">{{done}}</text>
+        <text class="ov-lab">已答题目</text>
+      </view>
+      <view class="ov-sub">
+        <view class="ov-cell">
+          <text class="cell-num">{{correct}}</text>
+          <text class="cell-lab">答对</text>
+        </view>
+        <view class="ov-cell">
+          <text class="cell-num warn">{{wrong}}</text>
+          <text class="cell-lab">待复习</text>
+        </view>
+        <view class="ov-cell">
+          <text class="cell-num">{{accuracy}}%</text>
+          <text class="cell-lab">正确率</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 数据明细 -->
+    <view class="card">
+      <view class="card-title">数据明细</view>
+      <view class="row">
+        <text class="row-label">累计作答次数</text>
+        <text class="row-value">{{total}} 次</text>
+      </view>
+      <view class="row">
+        <text class="row-label">学习时长</text>
+        <text class="row-value">{{studyText}}</text>
+      </view>
+      <view class="row">
+        <text class="row-label">答题积分</text>
+        <text class="row-value">{{points}}</text>
+      </view>
+    </view>
+
+    <!-- 最近错题 -->
+    <view class="card">
+      <view class="card-head">
+        <text class="card-title">最近错题</text>
+        <text class="card-more" wx:if="{{wrongList.length}}" bindtap="goWrong">全部 ›</text>
+      </view>
+
+      <block wx:if="{{wrongList.length}}">
+        <view class="wrong-item" wx:for="{{wrongList}}" wx:key="id"
+              bindtap="redo" data-id="{{item.id}}">
+          <text class="w-title">{{item.title}}</text>
+          <view class="w-meta">
+            <text class="w-type">{{item.type}}</text>
+            <text class="w-time" wx:if="{{item.lastAt}}">{{item.lastAt}}</text>
+          </view>
+        </view>
+      </block>
+
+      <view class="card-empty" wx:else>
+        <text>太棒了，暂无错题 🎉</text>
+      </view>
+    </view>
+
+    <!-- 快捷入口 -->
+    <view class="quick">
+      <view class="quick-btn" bindtap="goQuestion">去题库刷题</view>
+      <view class="quick-btn ghost" bindtap="goWrong">打开错题本</view>
+    </view>
+
+    <view class="bottom-safe"></view>
+  </scroll-view>
+</view>

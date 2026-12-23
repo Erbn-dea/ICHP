@@ -1,0 +1,106 @@
+{
+  "paths": {
+    "/upload/image": {
+      "post": {
+        "tags": [
+          "文件上传"
+        ],
+        "summary": "上传单张图片（需登录）",
+        "operationId": "uploadImage",
+        "description": "上传单张图片，用于头像、笔记配图等场景。\n\n- 表单字段名固定为 `file`\n- 允许类型：`image/jpeg`、`image/png`、`image/gif`、`image/webp`\n- 单张大小上限 **5MB**\n- 文件名由后端按「时间戳-随机串 + 原扩展名」生成，落盘至 `uploads/`\n\n返回的 `url` 为相对路径，前端需拼接服务根地址访问（如 `http://localhost:3000/static/uploads/xxx.png`）。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "图片文件"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "上传成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "上传成功"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/UploadResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "未接收到文件 / 非图片类型 / 超出大小限制（multer 错误统一转 400）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../components/schemas.json#/ErrorResponse"
+                },
+                "examples": {
+                  "noFile": {
+                    "summary": "未接收到文件",
+                    "value": {
+                      "code": 400,
+                      "message": "未接收到文件",
+                      "data": null
+                    }
+                  },
+                  "badType": {
+                    "summary": "非图片文件",
+                    "value": {
+                      "code": 400,
+                      "message": "仅支持上传图片文件",
+                      "data": null
+                    }
+                  },
+                  "tooLarge": {
+                    "summary": "超出大小限制",
+                    "value": {
+                      "code": 400,
+                      "message": "上传失败：File too large",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    }
+  }
+}

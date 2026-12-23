@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+logs/
+*.log
+
+# 环境变量（含密钥，不应提交）
+.env
+.env.local
+
+# 上传文件目录：当前存放项目自带的非遗/路线封面图，随仓库提供；
+# 以后若接入用户上传并产生增长，再把 uploads/ 加回忽略
+# uploads/
+
+# 编辑器 / 系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

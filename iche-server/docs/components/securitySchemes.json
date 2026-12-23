@@ -1,0 +1,8 @@
+{
+  "bearerAuth": {
+    "type": "http",
+    "scheme": "bearer",
+    "bearerFormat": "JWT",
+    "description": "登录接口返回的 token，后续请求放入请求头：\n`Authorization: Bearer <token>`\n校验失败（缺失 / 格式错误 / 过期 / 签名不符）统一返回 401， 由 src/middlewares/auth.js 注入 `req.user = { id, openid, ... }`。\n"
+  }
+}

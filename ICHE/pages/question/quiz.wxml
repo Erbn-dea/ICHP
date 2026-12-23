@@ -1,0 +1,100 @@
+<!-- pages/question/quiz.wxml -->
+<view class="page">
+  <!-- 顶部 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">{{submitted ? '测评结果' : pageTitle}}</text>
+      <text class="nav-progress" wx:if="{{!submitted && questions.length}}">
+        {{cur + 1}} / {{questions.length}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 抽题中 -->
+  <view class="loading" wx:if="{{loading}}">抽题中…</view>
+
+  <!-- 结果页 -->
+  <block wx:elif="{{submitted}}">
+    <view class="result-card">
+      <view class="result-score">{{score}}</view>
+      <view class="result-label">分</view>
+      <view class="result-tip">共 {{questions.length}} 题，答对 {{correctCount}} 题{{isChallenge ? '（通关线 ' + passLine + ' 分）' : ''}}</view>
+      <view class="result-pass {{passed ? 'ok' : 'no'}}" wx:if="{{isChallenge}}">
+        {{passed ? '🎉 通关成功，下一关已解锁' : '未达通关线，再挑战一次吧'}}
+      </view>
+      <view class="result-rank">
+        {{score >= 90 ? '太厉害了，非遗大师！' : (score >= 60 ? '不错，继续加油！' : '再接再厉，多刷几遍题吧！')}}
+      </view>
+    </view>
+
+    <!-- 逐题对错回顾 -->
+    <view class="review">
+      <view class="review-item"
+            wx:for="{{questions}}" wx:key="id">
+        <view class="review-head">
+          <text class="review-mark {{correctAnswers[index] ? 'ok' : 'no'}}">
+            {{correctAnswers[index] ? '✓' : '✕'}}
+          </text>
+          <text class="review-no">第 {{index + 1}} 题</text>
+          <text class="review-title">{{item.title}}</text>
+        </view>
+        <view class="review-ans" wx:if="{{!correctAnswers[index]}}">
+          <text class="review-lab">正确答案：</text>
+          <text class="review-val">{{item.answer}}</text>
+        </view>
+        <view class="review-ana" wx:if="{{item.analysis}}">
+          <text class="review-lab">解析：</text>
+          <text class="review-ana-body">{{item.analysis}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分享裂变：把成绩分享给好友（open-type=share 会触发 onShareAppMessage） -->
+    <button class="btn-share" open-type="share">把成绩分享给好友</button>
+
+    <view class="result-btns">
+      <view class="btn-retry" bindtap="restart">再测一次</view>
+      <view class="btn-back" bindtap="onBack">返回题库</view>
+    </view>
+  </block>
+
+  <!-- 进行中 -->
+  <block wx:elif="{{questions.length}}">
+    <view class="q-card">
+      <view class="q-meta">
+        <text class="q-type">{{questions[cur].type}}</text>
+        <text class="q-idx">第 {{cur + 1}} 题</text>
+      </view>
+      <view class="q-title">{{questions[cur].title}}</view>
+
+      <view class="option-list">
+        <view class="option {{answers[cur] === item.index ? 'active' : ''}}"
+              wx:for="{{questions[cur].options}}" wx:key="index"
+              bindtap="onPick" data-index="{{item.index}}">
+          <text class="option-label">{{item.label}}</text>
+          <text class="option-text">{{item.text}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 答题卡 -->
+    <view class="sheet-card" wx:if="{{questions.length > 1}}">
+      <text class="sheet-title">答题卡</text>
+      <view class="sheet-grid">
+        <view class="sheet-cell {{answers[index] !== null ? 'done' : ''}} {{cur === index ? 'cur' : ''}}"
+              wx:for="{{questions}}" wx:key="id"
+              bindtap="jump" data-index="{{index}}">{{index + 1}}</view>
+      </view>
+    </view>
+
+    <!-- 底部：上一步 / 下一题或交卷 -->
+    <view class="ctrl-bar">
+      <view class="btn-prev" wx:if="{{cur > 0}}" bindtap="prev">上一题</view>
+      <view class="btn-next" bindtap="next">
+        <text wx:if="{{cur + 1 < questions.length}}">下一题 ›</text>
+        <text wx:else>交卷</text>
+      </view>
+    </view>
+  </block>
+</view>

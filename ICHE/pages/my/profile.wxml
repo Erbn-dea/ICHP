@@ -1,0 +1,70 @@
+<!-- pages/my/profile.wxml -->
+<view class="page">
+  <!-- 顶部 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">编辑资料</text>
+      <view class="nav-holder"></view>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <scroll-view class="content" scroll-y wx:else>
+    <!-- 头像 -->
+    <view class="avatar-row" bindtap="onChooseAvatar">
+      <view class="avatar-wrap">
+        <image wx:if="{{avatar}}" class="avatar" src="{{avatar}}" mode="aspectFill"></image>
+        <text wx:else class="avatar-text">{{avatarText}}</text>
+        <view class="avatar-edit">📷</view>
+      </view>
+      <view class="avatar-tip">
+        <text class="tip-main">点击更换头像</text>
+        <text class="tip-sub">支持 jpg / png，建议 1MB 以内</text>
+      </view>
+    </view>
+
+    <!-- 表单 -->
+    <view class="group">
+      <view class="field">
+        <text class="field-label">昵称</text>
+        <input class="field-input" value="{{nickname}}" maxlength="20"
+               placeholder="请输入昵称" placeholder-class="ph"
+               bindinput="onNickname" />
+      </view>
+
+      <view class="field" bindtap="onGenderTap">
+        <text class="field-label">性别</text>
+        <view class="field-value">
+          <text class="{{gender ? 'val' : 'val ph-text'}}">{{genderText}}</text>
+          <text class="arrow">›</text>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">地区</text>
+        <input class="field-input" value="{{region}}" maxlength="30"
+               placeholder="如：江苏苏州" placeholder-class="ph"
+               bindinput="onRegion" />
+      </view>
+    </view>
+
+    <!-- 简介 -->
+    <view class="group">
+      <view class="field column">
+        <text class="field-label">个人简介</text>
+        <textarea class="field-textarea" value="{{bio}}" maxlength="200"
+                  placeholder="介绍一下自己吧…" placeholder-class="ph"
+                  bindinput="onBio"></textarea>
+        <text class="counter">{{bio.length}}/200</text>
+      </view>
+    </view>
+
+    <view class="save-btn {{saving ? 'disabled' : ''}}" bindtap="onSave">
+      {{saving ? '保存中…' : '保存'}}
+    </view>
+
+    <view class="bottom-safe"></view>
+  </scroll-view>
+</view>

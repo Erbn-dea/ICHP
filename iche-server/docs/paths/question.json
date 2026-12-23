@@ -1,0 +1,366 @@
+{
+  "paths": {
+    "/question": {
+      "get": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "题目列表",
+        "operationId": "questionList",
+        "security": [],
+        "description": "按题型筛选，按 id 升序分页返回。列表项不含选项与答案。",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "题型筛选",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "单选题",
+                "多选题",
+                "判断题",
+                "简答题"
+              ]
+            },
+            "example": "单选题"
+          },
+          {
+            "$ref": "../components/parameters.json#/Page"
+          },
+          {
+            "$ref": "../components/parameters.json#/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/QuestionListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/question/quiz": {
+      "get": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "随机抽题（模拟小测 / 闯关）",
+        "operationId": "questionQuiz",
+        "security": [],
+        "description": "随机抽取若干题目组成一套小测 / 一个关卡，返回**含 options / answer / analysis 的全量字段**，\n便于客户端成套渲染与判分。\n\n未指定 `type` 时，只从可自动判分的「单选题 / 判断题」中抽取。\n\n**闯关用法**：传 `category` 按分类章节抽题，配 `difficultyMin` / `difficultyMax` 控制难度档位；\n某分类剩余题量不足 `count` 时，返回实际能抽到的条数（不会补足）。\n",
+        "parameters": [
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "description": "抽题数量，默认 5，上限 20（超出按 20 处理）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            },
+            "example": 5
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "指定题型；不传则仅在单选题 / 判断题中抽取",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "单选题",
+                "多选题",
+                "判断题",
+                "简答题"
+              ]
+            },
+            "example": "单选题"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "按非遗分类抽题（闯关章节），如「传统技艺」",
+            "schema": {
+              "type": "string"
+            },
+            "example": "传统技艺"
+          },
+          {
+            "name": "difficultyMin",
+            "in": "query",
+            "required": false,
+            "description": "难度下限（1-5），0 或不传表示不限",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "default": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "difficultyMax",
+            "in": "query",
+            "required": false,
+            "description": "难度上限（1-5），0 或不传表示不限",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "default": 0
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "../components/schemas.json#/Question"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/question/options": {
+      "get": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "题库字典（题型 / 分类统计）",
+        "operationId": "questionOptions",
+        "security": [],
+        "description": "返回题型列表与分类统计，**由 question 表实际数据聚合生成**（非前端写死）。\n\n- `types`：题型列表\n- `categories[].total`：该分类题目总数\n- `categories[].auto`：该分类下「可自动判分」的题量（单选题 + 判断题）——闯关只在这些题里抽题\n\n用于「闯关」按分类切关卡、题库页生成分类筛选标签。\n",
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/QuestionOptions"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/question/{id}": {
+      "get": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "题目详情",
+        "operationId": "questionDetail",
+        "security": [],
+        "description": "按 id 返回题目详情，含选项、参考答案与解析。",
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/QuestionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/Question"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "404": {
+            "$ref": "../components/responses.json#/NotFound"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/question/submit": {
+      "post": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "提交作答（需登录）",
+        "operationId": "questionSubmit",
+        "description": "提交某题答案，后端与标准答案比对后写入答题记录，并回传判定结果。\n\n比对规则：与 `question.answer` 字符串 `trim` 后全等即判为正确\n（多选题按传入顺序整体比对，客户端需保证顺序一致）。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "questionId",
+                  "answer"
+                ],
+                "properties": {
+                  "questionId": {
+                    "type": "integer",
+                    "description": "题目 id",
+                    "example": 1
+                  },
+                  "answer": {
+                    "description": "用户作答内容（选项 id 或文本）",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "example": "B"
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "description": "本次作答耗时（秒），可选，缺省 0；负数按 0 处理",
+                    "minimum": 0,
+                    "default": 0,
+                    "example": 12
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "提交成功（无论答对答错均返回 200，由 isCorrect 区分）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/SubmitResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "404": {
+            "$ref": "../components/responses.json#/NotFound"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    }
+  }
+}

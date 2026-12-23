@@ -1,0 +1,844 @@
+{
+  "paths": {
+    "/user/profile": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "获取个人资料",
+        "operationId": "userGetProfile",
+        "description": "返回当前登录用户资料（依据 token 中的用户 id）。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "404": {
+            "$ref": "../components/responses.json#/NotFound"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "更新个人资料",
+        "operationId": "userUpdateProfile",
+        "description": "**局部更新**：仅传入的字段会被更新，未传字段保持原值。\n可更新字段白名单：`nickname` / `avatar` / `gender` / `phone` / `region` / `bio`，\n其余字段会被忽略。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nickname": {
+                    "type": "string",
+                    "example": "苏绣小达人"
+                  },
+                  "avatar": {
+                    "type": "string",
+                    "description": "头像 URL",
+                    "example": "/static/uploads/1730000000-1.png"
+                  },
+                  "gender": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1,
+                      2
+                    ],
+                    "description": "0 未知 / 1 男 / 2 女",
+                    "example": 1
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "13800000000"
+                  },
+                  "region": {
+                    "type": "string",
+                    "example": "苏州"
+                  },
+                  "bio": {
+                    "type": "string",
+                    "example": "热爱非遗"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功，返回更新后的完整用户信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "更新成功"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/user/stats": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "答题统计",
+        "operationId": "userStats",
+        "description": "返回答题统计（口径为「每题最近一次作答」），用于个人中心展示积分与学习时长。\n\n同时返回打卡信息：`streak`（连续打卡天数）、`todayDone`（今天是否已打卡）、`recentDays`（最近 7 天打卡情况）。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/StudyStats"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/user/recommend": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "猜你喜欢",
+        "operationId": "userRecommend",
+        "description": "基于用户收藏的**分类偏好**推荐「尚未收藏」的非遗项目（偏好度高的分类优先，同偏好下随机）。\n\n- 候选不足时，用「最新入库且未收藏」的项目补齐，保证总有内容可展示；\n- 用户还没有任何收藏时，退化为「最新入库」若干条；\n- 不会返回已收藏的项目。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "返回条数，默认 6，上限 20",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 6
+            },
+            "example": 6
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/HeritageListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/user/wrong-questions": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "错题列表",
+        "operationId": "userWrongQuestions",
+        "description": "返回错题本数据：以「每题最近一次作答」为准，仅保留最近一次答错的题目\n（若某题最近已答对，则自动移出错题本）。按最近作答时间倒序。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "../components/schemas.json#/WrongQuestion"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/user/favorites": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "收藏列表",
+        "operationId": "userFavoriteList",
+        "description": "返回当前用户收藏的非遗项目，按收藏时间倒序。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "../components/schemas.json#/FavoriteItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "新增收藏",
+        "operationId": "userAddFavorite",
+        "description": "收藏指定非遗项目。**幂等**：重复收藏不会报错，\n通过返回的 `message` 区分「收藏成功」与「已收藏过」。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "heritageId"
+                ],
+                "properties": {
+                  "heritageId": {
+                    "type": "integer",
+                    "description": "非遗项目 id",
+                    "minimum": 1,
+                    "example": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作完成（收藏成功或已收藏过）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "收藏成功"
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/user/favorites/{heritageId}": {
+      "delete": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "取消收藏",
+        "operationId": "userRemoveFavorite",
+        "description": "取消收藏指定非遗项目；即使原本未收藏也返回成功（幂等删除）。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/FavoriteHeritageId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "已取消收藏",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "已取消收藏"
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/user/favorite-routes": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "路线收藏列表",
+        "operationId": "userFavoriteRouteList",
+        "description": "返回当前用户收藏的**体验路线**，按收藏时间倒序。\n\n与 `/user/favorites`（非遗收藏）共用 favorite 表，靠 `target_type` 区分：\n非遗收藏 `heritage_id` 有值、路线收藏 `route_id` 有值。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "../components/schemas.json#/RouteFavoriteItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "新增路线收藏",
+        "operationId": "userAddRouteFavorite",
+        "description": "收藏指定体验路线。**幂等**：重复收藏不会报错，\n通过返回的 `message` 区分「收藏成功」与「已收藏过」。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "routeId"
+                ],
+                "properties": {
+                  "routeId": {
+                    "type": "integer",
+                    "description": "体验路线 id",
+                    "minimum": 1,
+                    "example": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "收藏结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "「收藏成功」或「已收藏过」",
+                      "example": "收藏成功"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/user/favorite-routes/{routeId}": {
+      "delete": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "取消路线收藏",
+        "operationId": "userRemoveFavoriteRoute",
+        "description": "取消收藏指定路线。**幂等**：该路线未被收藏时同样返回成功。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "routeId",
+            "in": "path",
+            "required": true,
+            "description": "体验路线 id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "取消成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "已取消收藏"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/user/notes": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "笔记列表",
+        "operationId": "userNoteList",
+        "description": "返回当前用户的随笔记，按创建时间倒序，并附带关联非遗项目名。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "../components/schemas.json#/NoteItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "新增笔记",
+        "operationId": "userAddNote",
+        "description": "新建一条随笔记，`heritageId` 可选（可写与非遗无关的通用笔记）。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "content"
+                ],
+                "properties": {
+                  "heritageId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "关联非遗项目 id，可空",
+                    "example": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "标题，必填",
+                    "example": "苏绣参观记录"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "正文，必填",
+                    "example": "今天在博物馆看到了双面绣……"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "笔记已保存，返回新笔记 id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "笔记已保存"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/NoteCreated"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/user/notes/{id}": {
+      "delete": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "删除笔记",
+        "operationId": "userRemoveNote",
+        "description": "删除本人某条笔记；后端以 `user_id + id` 双重条件删除，越权删除他人笔记会因影响行数为 0 而返回 404。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/NoteId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "笔记已删除",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "笔记已删除"
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "401": {
+            "$ref": "../components/responses.json#/Unauthorized"
+          },
+          "404": {
+            "description": "笔记不存在或不属于当前用户",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../components/schemas.json#/ErrorResponse"
+                },
+                "example": {
+                  "code": 404,
+                  "message": "笔记不存在",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    }
+  }
+}

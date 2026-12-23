@@ -1,0 +1,156 @@
+{
+  "paths": {
+    "/heritage": {
+      "get": {
+        "tags": [
+          "非遗项目"
+        ],
+        "summary": "非遗项目列表",
+        "operationId": "heritageList",
+        "security": [],
+        "description": "支持关键词与分类筛选，按 `created_at` 倒序分页返回。\n\n`category` 参数为「二选一匹配」：既匹配级别（世界级 / 国家级 / 省级），\n也匹配分类（传统技艺 / 民俗 等），命中其一即返回。\n",
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/Keyword"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "分类或级别（同时匹配 level 与 category 字段）",
+            "schema": {
+              "type": "string"
+            },
+            "example": "国家级"
+          },
+          {
+            "$ref": "../components/parameters.json#/Page"
+          },
+          {
+            "$ref": "../components/parameters.json#/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/HeritageListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/heritage/{id}": {
+      "get": {
+        "tags": [
+          "非遗项目"
+        ],
+        "summary": "非遗项目详情",
+        "operationId": "heritageDetail",
+        "security": [],
+        "description": "按 id 返回非遗项目详情，含详细介绍、图集、历史渊源、制作技艺等长文字段，以及项目档案（传承人 / 保护单位 / 名录批次）与音视频地址（均可为空）。",
+        "parameters": [
+          {
+            "$ref": "../components/parameters.json#/HeritageId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/Heritage"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "../components/responses.json#/BadRequest"
+          },
+          "404": {
+            "$ref": "../components/responses.json#/NotFound"
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    },
+    "/heritage/options": {
+      "get": {
+        "tags": [
+          "非遗项目"
+        ],
+        "summary": "非遗筛选选项字典",
+        "operationId": "heritageOptions",
+        "security": [],
+        "description": "返回级别与分类字典，**由 heritage 表实际数据聚合生成**（非前端写死），供前端动态渲染分类标签。\n\n- `levels`：按行政层级排序（世界级 → 国家级 → 省级 → 市级，未登记的排在最后）\n- `categories`：按条目数倒序\n\n数据中新增级别/分类后，标签会自动跟着出现，避免出现「标签点了筛不出结果」的情况。\n",
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "../components/schemas.json#/HeritageOptions"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "../components/responses.json#/ServerError"
+          }
+        }
+      }
+    }
+  }
+}

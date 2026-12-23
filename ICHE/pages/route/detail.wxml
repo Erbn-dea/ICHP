@@ -1,0 +1,84 @@
+<!-- pages/route/detail.wxml -->
+<view class="page">
+  <!-- 顶部导航 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">路线详情</text>
+      <view class="nav-map" bindtap="goMap">🗺</view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <scroll-view class="content" scroll-y wx:elif="{{view.name}}">
+    <!-- 头图 -->
+    <view class="hero">
+      <view class="hero-grad"></view>
+      <view class="hero-name">{{view.name}}</view>
+      <view class="hero-meta">
+        <text class="pill" wx:if="{{view.category}}">{{view.category}}</text>
+        <text class="pill" wx:if="{{view.duration}}">{{view.duration}}</text>
+        <text class="pill" wx:if="{{view.distance}}">{{view.distance}}</text>
+      </view>
+    </view>
+
+    <!-- 路线介绍 -->
+    <view class="section" wx:if="{{view.desc}}">
+      <view class="section-title">路线介绍</view>
+      <text class="section-body">{{view.desc}}</text>
+    </view>
+
+    <!-- 路线地图 -->
+    <view class="section" wx:if="{{markers.length}}">
+      <view class="section-title">路线地图</view>
+      <view class="map-box" bindtap="goMap">
+        <map
+          id="routeDetailMap"
+          latitude="{{center.latitude}}"
+          longitude="{{center.longitude}}"
+          scale="{{mapScale}}"
+          markers="{{markers}}"
+          polyline="{{polyline}}"
+          show-location="{{true}}"
+          bindmarkertap="onMarkerTap"
+        ></map>
+        <view class="map-tip">点击查看完整地图 →</view>
+      </view>
+    </view>
+
+    <!-- 沿途点位 -->
+    <view class="section">
+      <view class="section-title">沿途点位 · {{points.length}}</view>
+
+      <view class="empty-inline" wx:if="{{!points.length}}">该路线暂未配置点位</view>
+
+      <view class="point" wx:for="{{points}}" wx:key="id" id="point-{{item.id}}">
+        <view class="point-left">
+          <view class="point-index">{{item.order}}</view>
+          <view class="point-line" wx:if="{{index < points.length - 1}}"></view>
+        </view>
+        <view class="point-body">
+          <text class="point-name">{{item.name}}</text>
+          <text class="point-addr" wx:if="{{item.address}}">📍 {{item.address}}</text>
+          <text class="point-intro" wx:if="{{item.intro}}">{{item.intro}}</text>
+          <view class="point-actions">
+            <view class="p-btn" bindtap="onNavigate"
+                  data-lat="{{item.latitude}}" data-lng="{{item.longitude}}"
+                  data-name="{{item.name}}">导航前往</view>
+            <view class="p-btn ghost" wx:if="{{item.heritageId}}" bindtap="goHeritage"
+                  data-id="{{item.heritageId}}">相关非遗 ›</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-safe"></view>
+  </scroll-view>
+
+  <!-- 无数据 -->
+  <view class="empty" wx:elif="{{!loading}}">
+    <text>未找到该路线</text>
+  </view>
+</view>

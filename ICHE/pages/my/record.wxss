@@ -1,0 +1,262 @@
+/* pages/my/record.wxss */
+page {
+  background: #f7f1e6;
+  height: 100%;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 顶部 */
+.nav-shell {
+  flex-shrink: 0;
+  background: #f8efde;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96rpx;
+  padding: 0 30rpx;
+  background: #f8efde;
+}
+
+.nav-back {
+  width: 80rpx;
+  font-size: 44rpx;
+  color: #3b2a1a;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #3b2a1a;
+}
+
+.nav-holder {
+  width: 80rpx;
+}
+
+/* 加载 */
+.loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b0a090;
+  font-size: 28rpx;
+}
+
+/* 内容 */
+.content {
+  flex: 1;
+  padding: 24rpx 30rpx 40rpx;
+  box-sizing: border-box;
+}
+
+/* 概览卡 */
+.overview {
+  background: linear-gradient(135deg, #d97736 0%, #b8541f 100%);
+  border-radius: 24rpx;
+  padding: 36rpx 30rpx;
+  box-shadow: 0 12rpx 30rpx rgba(184, 84, 31, 0.3);
+}
+
+.ov-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 26rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.2);
+}
+
+.ov-num {
+  font-size: 72rpx;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.ov-lab {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ov-sub {
+  display: flex;
+  margin-top: 26rpx;
+}
+
+.ov-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cell-num {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cell-num.warn {
+  color: #ffe3c2;
+}
+
+.cell-lab {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* 卡片 */
+.card {
+  margin-top: 24rpx;
+  background: #ffffff;
+  border-radius: 22rpx;
+  padding: 28rpx 30rpx;
+  box-shadow: 0 6rpx 24rpx rgba(139, 90, 43, 0.06);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #b8541f;
+  position: relative;
+  padding-left: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.card-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6rpx;
+  width: 8rpx;
+  height: 30rpx;
+  border-radius: 4rpx;
+  background: linear-gradient(180deg, #e08942, #b8541f);
+}
+
+.card-head .card-title {
+  margin-bottom: 20rpx;
+}
+
+.card-more {
+  font-size: 24rpx;
+  color: #c9a87a;
+  margin-bottom: 20rpx;
+}
+
+/* 明细行 */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f3e4cf;
+}
+
+.row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.row-label {
+  font-size: 28rpx;
+  color: #6b543c;
+}
+
+.row-value {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2b1a0e;
+}
+
+/* 错题条目 */
+.wrong-item {
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f3e4cf;
+}
+
+.wrong-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.w-title {
+  display: block;
+  font-size: 28rpx;
+  color: #2b1a0e;
+  line-height: 1.5;
+}
+
+.w-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.w-type {
+  font-size: 20rpx;
+  color: #fff;
+  background: linear-gradient(135deg, #e08942, #b8541f);
+  padding: 2rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.w-time {
+  font-size: 20rpx;
+  color: #c0a888;
+}
+
+.card-empty {
+  text-align: center;
+  color: #b0a090;
+  font-size: 26rpx;
+  padding: 24rpx 0;
+}
+
+/* 快捷入口 */
+.quick {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 30rpx;
+}
+
+.quick-btn {
+  flex: 1;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #e08942, #b8541f);
+  border-radius: 999rpx;
+  padding: 22rpx 0;
+  box-shadow: 0 8rpx 20rpx rgba(184, 84, 31, 0.25);
+}
+
+.quick-btn.ghost {
+  background: #ffffff;
+  color: #b8541f;
+  border: 2rpx solid #e6cfae;
+  box-shadow: none;
+}
+
+.bottom-safe {
+  height: 40rpx;
+}

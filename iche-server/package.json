@@ -1,0 +1,30 @@
+{
+  "name": "iche-server",
+  "version": "1.0.0",
+  "description": "非遗小百科 - Node.js + Express + MySQL 后端服务",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "docs:lint": "npx --yes @redocly/cli@latest lint docs/openapi.json --skip-rule operation-4xx-response --skip-rule no-unused-components",
+    "docs:build": "npx --yes @redocly/cli@latest bundle docs/openapi.json -o docs/openapi.bundled.json && npx --yes @redocly/cli@latest build-docs docs/openapi.json -o docs/api.html"
+  },
+  "keywords": [
+    "intangible-cultural-heritage",
+    "express",
+    "mysql"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.9.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

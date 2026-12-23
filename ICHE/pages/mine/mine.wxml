@@ -1,0 +1,75 @@
+<view class="my-container">
+
+<!-- 顶部标题栏 -->
+<view class="top-bar">
+  <view></view>
+  <text class="page-title">我的</text>
+  <view></view>
+</view>
+
+<!-- 用户信息区（点击进入编辑资料） -->
+<view class="user-card" bindtap="goProfile">
+  <view class="avatar-wrap">
+    <image wx:if="{{avatar}}" class="avatar" src="{{avatar}}" mode="aspectFill"></image>
+    <text wx:else class="avatar-text">{{avatarText}}</text>
+  </view>
+  <view class="user-info">
+    <text class="nickname">{{nickname}}</text>
+    <view class="tag">
+      <text class="tag-text">非遗传承爱好者</text>
+    </view>
+  </view>
+  <text class="edit-arrow">编辑 ›</text>
+</view>
+
+<!-- 数据统计卡 -->
+<view class="stat-card">
+  <view class="stat-item">
+    <text class="stat-num">{{favNum}}</text>
+    <text class="stat-label">我的收藏</text>
+  </view>
+  <view class="stat-item line">
+    <text class="stat-num">{{studyText}}</text>
+    <text class="stat-label">学习时长</text>
+  </view>
+  <view class="stat-item">
+    <text class="stat-num">{{points}}</text>
+    <text class="stat-label">答题积分</text>
+  </view>
+</view>
+
+<!-- 学习统计明细 -->
+<view class="study-card">
+  <view class="study-head">
+    <text class="study-title">学习统计</text>
+    <text class="study-tip">答对 1 题 = 10 积分</text>
+  </view>
+  <view class="study-row">
+    <view class="study-cell">
+      <text class="cell-num">{{doneCount}}</text>
+      <text class="cell-label">已答题目</text>
+    </view>
+    <view class="study-cell">
+      <text class="cell-num">{{correctCount}}</text>
+      <text class="cell-label">答对题目</text>
+    </view>
+    <view class="study-cell">
+      <text class="cell-num">{{wrongCount}}</text>
+      <text class="cell-label">待复习错题</text>
+    </view>
+  </view>
+</view>
+
+<!-- 功能列表 -->
+<view class="menu-list">
+  <view class="menu-item"
+        wx:for="{{menus}}" wx:key="key"
+        bindtap="goPage" data-url="{{item.url}}">
+    <view class="menu-left">
+      <text class="menu-icon">{{item.icon}}</text>
+      <text class="menu-text">{{item.label}}</text>
+    </view>
+    <text class="menu-arrow">></text>
+  </view>
+</view>
+</view>

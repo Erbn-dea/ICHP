@@ -1,0 +1,273 @@
+/* pages/question/detail.wxss */
+page {
+  background: #f7f1e6;
+}
+
+.page {
+  min-height: 100vh;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+/* 顶部导航 */
+.nav-shell {
+  background: #f8efde;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100rpx;
+  padding: 0 30rpx;
+  background: #f8efde;
+}
+
+.nav-back {
+  font-size: 44rpx;
+  color: #3b2a1a;
+  width: 90rpx;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #3b2a1a;
+}
+
+.nav-progress {
+  width: 160rpx;
+  text-align: right;
+  font-size: 24rpx;
+  color: #b0a090;
+}
+
+/* 加载/空态 */
+.loading,
+.empty {
+  padding: 140rpx 30rpx;
+  text-align: center;
+  color: #b0a090;
+  font-size: 28rpx;
+}
+
+/* 题目卡 */
+.q-card {
+  margin: 24rpx 30rpx 0;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 36rpx 30rpx;
+  box-shadow: 0 6rpx 24rpx rgba(139, 90, 43, 0.07);
+}
+
+.q-meta {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.q-type {
+  font-size: 22rpx;
+  color: #fff;
+  background: linear-gradient(135deg, #e08942, #b8541f);
+  padding: 4rpx 20rpx;
+  border-radius: 999rpx;
+}
+
+.q-diff {
+  font-size: 22rpx;
+  color: #c9a87a;
+}
+
+.q-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #2b1a0e;
+  line-height: 1.6;
+}
+
+/* 选项 */
+.option-list {
+  margin-top: 30rpx;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 24rpx;
+  border: 2rpx solid #eadfc8;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.option.active {
+  border-color: #e08942;
+  background: #fdf2e3;
+}
+
+.option.right {
+  border-color: #2ea04a;
+  background: #e9f7ec;
+}
+
+.option-label {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #f3e6d0;
+  color: #8a5a2b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.option.active .option-label {
+  background: linear-gradient(135deg, #e08942, #b8541f);
+  color: #fff;
+}
+
+.option-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: #3b2a1a;
+  line-height: 1.5;
+}
+
+.option-mark {
+  color: #2ea04a;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+/* 简答 */
+.answer-area {
+  margin-top: 30rpx;
+}
+
+.answer-input {
+  width: 100%;
+  height: 240rpx;
+  background: #fbf5ea;
+  border: 2rpx solid #eadfc8;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  font-size: 28rpx;
+  color: #3b2a1a;
+  box-sizing: border-box;
+  line-height: 1.6;
+}
+
+/* 结果反馈 */
+.result {
+  margin: 24rpx 30rpx 0;
+  border-radius: 24rpx;
+  padding: 30rpx;
+}
+
+.result.ok {
+  background: #e9f7ec;
+  border: 2rpx solid #bfe6c6;
+}
+
+.result.no {
+  background: #fdece8;
+  border: 2rpx solid #f3c4b8;
+}
+
+.result-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  margin-bottom: 14rpx;
+}
+
+.result.ok .result-title {
+  color: #1e8a38;
+}
+
+.result.no .result-title {
+  color: #c22d10;
+}
+
+.result-line {
+  font-size: 28rpx;
+  margin-bottom: 12rpx;
+}
+
+.result-lab {
+  color: #8a5a2b;
+}
+
+.result-val {
+  color: #b8541f;
+  font-weight: 600;
+}
+
+.analysis {
+  border-top: 1rpx dashed #e0cfae;
+  padding-top: 16rpx;
+}
+
+.analysis-lab {
+  display: block;
+  font-size: 24rpx;
+  color: #b8541f;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.analysis-body {
+  font-size: 26rpx;
+  color: #6b543c;
+  line-height: 1.7;
+}
+
+/* 底部按钮 */
+.submit-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx 30rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #ffffff;
+  box-shadow: 0 -4rpx 20rpx rgba(139, 90, 43, 0.08);
+}
+
+.btn-prev {
+  width: 200rpx;
+  height: 88rpx;
+  border-radius: 999rpx;
+  background: #f6ecd9;
+  border: 2rpx solid #e6cfae;
+  color: #8a5a2b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+}
+
+.btn-submit {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #e08942, #b8541f);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  box-shadow: 0 8rpx 20rpx rgba(184, 84, 31, 0.3);
+}
+
+.btn-submit.again {
+  background: linear-gradient(135deg, #f5a623, #e08942);
+}

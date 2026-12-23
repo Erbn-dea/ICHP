@@ -1,0 +1,53 @@
+<!-- pages/question/challenge.js 对应视图：答题闯关 -->
+<view class="page">
+  <!-- 顶部导航 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">答题闯关</text>
+      <text class="nav-reset" bindtap="onReset">重置</text>
+    </view>
+  </view>
+
+  <!-- 进度总览 -->
+  <view class="overview">
+    <view class="ov-row">
+      <text class="ov-num">{{passedCount}} / {{totalCount}}</text>
+      <text class="ov-label">已通关</text>
+    </view>
+    <view class="ov-bar">
+      <view class="ov-bar-inner" style="width: {{progress}}%;"></view>
+    </view>
+    <text class="ov-tip">每关 {{perLevel}} 题，得分 ≥ {{passLine}} 分即通关并解锁下一关</text>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">关卡加载中…</view>
+
+  <!-- 关卡列表 -->
+  <view class="levels" wx:elif="{{levels.length}}">
+    <view class="level {{item.passed ? 'passed' : ''}} {{item.locked ? 'locked' : ''}}"
+          wx:for="{{levels}}" wx:key="key"
+          bindtap="onLevelTap" data-index="{{index}}">
+      <view class="lv-badge">{{item.locked ? '🔒' : (item.passed ? '✓' : item.index + 1)}}</view>
+      <view class="lv-info">
+        <view class="lv-head">
+          <text class="lv-name">第 {{item.index + 1}} 关 · {{item.name}}</text>
+          <text class="lv-state" wx:if="{{item.passed}}">已通关</text>
+          <text class="lv-state lock" wx:elif="{{item.locked}}">未解锁</text>
+        </view>
+        <text class="lv-desc">题库 {{item.total}} 题 · 可作答 {{item.auto}} 题 · 本关抽 {{item.count}} 题</text>
+      </view>
+      <text class="lv-go" wx:if="{{!item.locked}}">›</text>
+    </view>
+  </view>
+
+  <!-- 空态 -->
+  <view class="empty" wx:else>
+    <text class="empty-icon">🧩</text>
+    <text class="empty-text">暂时无法生成关卡</text>
+    <text class="empty-tip">题库中每个分类至少需要 {{perLevel}} 道单选题/判断题</text>
+  </view>
+
+  <view class="bottom-safe"></view>
+</view>

@@ -1,0 +1,168 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "非遗小百科 · 后端接口文档",
+    "version": "1.0.0",
+    "description": "微信小程序「非遗小百科」后端服务（Node.js + Express + MySQL）接口文档。\n\n**统一响应格式**\n\n```json\n{ \"code\": 0, \"message\": \"ok\", \"data\": {} }\n```\n\n| code | 含义 |\n| ---- | ---- |\n| 0    | 成功 |\n| 400  | 参数错误 |\n| 401  | 未登录 / token 失效 |\n| 404  | 资源不存在 |\n| 500  | 服务器内部错误 |\n| 502  | 微信接口请求失败 |\n\n**鉴权**：登录接口返回 `token`，之后在请求头携带 `Authorization: Bearer <token>`。\n\n**模块划分**：认证 / 非遗项目 / 体验路线 / 地图点位 / 题库答题 / 用户中心 / 搜索 / 文件上传 / 系统。\n",
+    "contact": {
+      "name": "iche-server"
+    },
+    "license": {
+      "name": "ISC",
+      "url": "https://opensource.org/licenses/ISC"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "接口统一前缀。本地开发为 http://localhost:3000/api（默认端口 3000），部署后为同源 /api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "认证",
+      "description": "微信小程序登录与 token 签发"
+    },
+    {
+      "name": "非遗项目",
+      "description": "非遗项目浏览、筛选与详情"
+    },
+    {
+      "name": "体验路线",
+      "description": "非遗体验路线浏览与沿线点位"
+    },
+    {
+      "name": "地图点位",
+      "description": "地图标记点位查询与范围筛选"
+    },
+    {
+      "name": "题库答题",
+      "description": "题库浏览、随机抽题与作答提交"
+    },
+    {
+      "name": "用户中心",
+      "description": "个人信息、答题统计、收藏夹与随笔记（均需登录）"
+    },
+    {
+      "name": "搜索",
+      "description": "搜索行为上报与搜索热词（热词按真实搜索日志统计）"
+    },
+    {
+      "name": "文件上传",
+      "description": "图片上传（需登录）"
+    },
+    {
+      "name": "系统",
+      "description": "健康检查等系统级接口"
+    }
+  ],
+  "paths": {
+    "/auth/login": {
+      "$ref": "./paths/auth.json#/paths/~1auth~1login"
+    },
+    "/auth/register": {
+      "$ref": "./paths/auth.json#/paths/~1auth~1register"
+    },
+    "/auth/login-password": {
+      "$ref": "./paths/auth.json#/paths/~1auth~1login-password"
+    },
+    "/heritage": {
+      "$ref": "./paths/heritage.json#/paths/~1heritage"
+    },
+    "/heritage/options": {
+      "$ref": "./paths/heritage.json#/paths/~1heritage~1options"
+    },
+    "/heritage/{id}": {
+      "$ref": "./paths/heritage.json#/paths/~1heritage~1{id}"
+    },
+    "/route": {
+      "$ref": "./paths/route.json#/paths/~1route"
+    },
+    "/route/options": {
+      "$ref": "./paths/route.json#/paths/~1route~1options"
+    },
+    "/route/{id}": {
+      "$ref": "./paths/route.json#/paths/~1route~1{id}"
+    },
+    "/route/{id}/points": {
+      "$ref": "./paths/route.json#/paths/~1route~1{id}~1points"
+    },
+    "/point": {
+      "$ref": "./paths/point.json#/paths/~1point"
+    },
+    "/point/{id}": {
+      "$ref": "./paths/point.json#/paths/~1point~1{id}"
+    },
+    "/question": {
+      "$ref": "./paths/question.json#/paths/~1question"
+    },
+    "/question/quiz": {
+      "$ref": "./paths/question.json#/paths/~1question~1quiz"
+    },
+    "/question/options": {
+      "$ref": "./paths/question.json#/paths/~1question~1options"
+    },
+    "/question/{id}": {
+      "$ref": "./paths/question.json#/paths/~1question~1{id}"
+    },
+    "/question/submit": {
+      "$ref": "./paths/question.json#/paths/~1question~1submit"
+    },
+    "/user/profile": {
+      "$ref": "./paths/user.json#/paths/~1user~1profile"
+    },
+    "/user/stats": {
+      "$ref": "./paths/user.json#/paths/~1user~1stats"
+    },
+    "/user/wrong-questions": {
+      "$ref": "./paths/user.json#/paths/~1user~1wrong-questions"
+    },
+    "/user/recommend": {
+      "$ref": "./paths/user.json#/paths/~1user~1recommend"
+    },
+    "/user/favorites": {
+      "$ref": "./paths/user.json#/paths/~1user~1favorites"
+    },
+    "/user/favorites/{heritageId}": {
+      "$ref": "./paths/user.json#/paths/~1user~1favorites~1{heritageId}"
+    },
+    "/user/favorite-routes": {
+      "$ref": "./paths/user.json#/paths/~1user~1favorite-routes"
+    },
+    "/user/favorite-routes/{routeId}": {
+      "$ref": "./paths/user.json#/paths/~1user~1favorite-routes~1{routeId}"
+    },
+    "/user/notes": {
+      "$ref": "./paths/user.json#/paths/~1user~1notes"
+    },
+    "/user/notes/{id}": {
+      "$ref": "./paths/user.json#/paths/~1user~1notes~1{id}"
+    },
+    "/search/log": {
+      "$ref": "./paths/search.json#/paths/~1search~1log"
+    },
+    "/search/hot": {
+      "$ref": "./paths/search.json#/paths/~1search~1hot"
+    },
+    "/upload/image": {
+      "$ref": "./paths/upload.json#/paths/~1upload~1image"
+    },
+    "/health": {
+      "$ref": "./paths/system.json#/paths/~1health"
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "$ref": "./components/securitySchemes.json"
+    },
+    "schemas": {
+      "$ref": "./components/schemas.json"
+    },
+    "parameters": {
+      "$ref": "./components/parameters.json"
+    },
+    "responses": {
+      "$ref": "./components/responses.json"
+    }
+  }
+}

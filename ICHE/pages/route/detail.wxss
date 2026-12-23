@@ -1,0 +1,261 @@
+/* pages/route/detail.wxss */
+page {
+  background: #f7f1e6;
+  height: 100%;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 顶部导航 */
+.nav-shell {
+  flex-shrink: 0;
+  background: #f8efde;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96rpx;
+  padding: 0 30rpx;
+  background: #f8efde;
+}
+
+.nav-back {
+  width: 80rpx;
+  font-size: 44rpx;
+  color: #3b2a1a;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #3b2a1a;
+}
+
+.nav-map {
+  width: 80rpx;
+  text-align: right;
+  font-size: 40rpx;
+}
+
+/* 加载 / 空态 */
+.loading,
+.empty {
+  padding: 160rpx 0;
+  text-align: center;
+  color: #b0a090;
+  font-size: 28rpx;
+}
+
+/* 内容 */
+.content {
+  flex: 1;
+  padding: 0 30rpx;
+  box-sizing: border-box;
+}
+
+/* 头图 */
+.hero {
+  position: relative;
+  height: 320rpx;
+  border-radius: 28rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10rpx;
+  box-shadow: 0 8rpx 30rpx rgba(196, 124, 59, 0.25);
+}
+
+.hero-grad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #c89b68 0%, #a8763f 55%, #7c5227 100%);
+}
+
+.hero-name {
+  position: relative;
+  color: #ffffff;
+  font-size: 50rpx;
+  font-weight: 700;
+  letter-spacing: 6rpx;
+  text-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.3);
+  padding: 0 30rpx;
+  text-align: center;
+}
+
+.hero-meta {
+  position: relative;
+  display: flex;
+  gap: 14rpx;
+  margin-top: 24rpx;
+}
+
+.pill {
+  font-size: 22rpx;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1rpx solid rgba(255, 255, 255, 0.4);
+  padding: 6rpx 22rpx;
+  border-radius: 999rpx;
+}
+
+/* 内容块 */
+.section {
+  margin-top: 30rpx;
+  background: #ffffff;
+  border-radius: 22rpx;
+  padding: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(139, 90, 43, 0.06);
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #b8541f;
+  margin-bottom: 18rpx;
+  position: relative;
+  padding-left: 20rpx;
+}
+
+.section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6rpx;
+  width: 8rpx;
+  height: 30rpx;
+  border-radius: 4rpx;
+  background: linear-gradient(180deg, #e08942, #b8541f);
+}
+
+.section-body {
+  font-size: 28rpx;
+  color: #4a3a28;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+/* 地图 */
+.map-box {
+  position: relative;
+  border-radius: 18rpx;
+  overflow: hidden;
+}
+
+.map-box map {
+  width: 100%;
+  height: 420rpx;
+  display: block;
+}
+
+.map-tip {
+  position: absolute;
+  right: 16rpx;
+  bottom: 16rpx;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 22rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+}
+
+/* 点位时间线 */
+.point {
+  display: flex;
+  padding-top: 6rpx;
+}
+
+.point-left {
+  width: 56rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.point-index {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c89b68, #a8763f);
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.point-line {
+  flex: 1;
+  width: 3rpx;
+  background: #ecdfc9;
+  margin: 6rpx 0;
+}
+
+.point-body {
+  flex: 1;
+  padding: 0 0 30rpx 18rpx;
+  min-width: 0;
+}
+
+.point-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2b1a0e;
+}
+
+.point-addr {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #a8906f;
+}
+
+.point-intro {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #6b543c;
+  line-height: 1.7;
+}
+
+.point-actions {
+  display: flex;
+  gap: 18rpx;
+  margin-top: 16rpx;
+}
+
+.p-btn {
+  font-size: 24rpx;
+  color: #fff;
+  background: linear-gradient(135deg, #c89b68, #b8845a);
+  padding: 10rpx 28rpx;
+  border-radius: 999rpx;
+}
+
+.p-btn.ghost {
+  background: transparent;
+  color: #b8541f;
+  border: 2rpx solid #e6cfae;
+}
+
+.empty-inline {
+  text-align: center;
+  color: #b0a090;
+  font-size: 26rpx;
+  padding: 30rpx 0;
+}
+
+.bottom-safe {
+  height: 60rpx;
+}

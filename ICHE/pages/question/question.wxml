@@ -1,0 +1,76 @@
+<view class="page" style="{{pageHeight ? 'height:' + pageHeight + 'rpx' : ''}}">
+  <!--自定义头部（tabBar 页面，无返回）-->
+  <view class="page-header">
+    <view class="title">非遗答题题库</view>
+  </view>
+
+  <!--分类标签横向滚动-->
+  <scroll-view scroll-x class="tag-scroll">
+    <view class="tag-item {{item.active ? 'active' : ''}}"
+          wx:for="{{typeTags}}" wx:key="key"
+          bindtap="onTagTap" data-index="{{index}}">
+      {{item.name}}
+    </view>
+  </scroll-view>
+
+  <!--功能模式卡片区-->
+  <view class="mode-box">
+    <view class="mode-card" bindtap="startQuiz">
+      <view class="mode-icon">✍️</view>
+      <view class="mode-name">开始刷题</view>
+      <view class="mode-tip">随机抽取非遗题目</view>
+    </view>
+    <view class="mode-card" bindtap="goWrong">
+      <view class="mode-icon">📕</view>
+      <view class="mode-name">错题本</view>
+      <view class="mode-tip">巩固做错题目</view>
+    </view>
+    <view class="mode-card" bindtap="startMock">
+      <view class="mode-icon">📝</view>
+      <view class="mode-name">模拟小测</view>
+      <view class="mode-tip">成套答题测试</view>
+    </view>
+  </view>
+
+  <!--统计信息-->
+  <view class="stat-box">
+    <view class="stat-item">
+      <text class="num">{{totalNum}}</text>
+      <text class="lab">总题数</text>
+    </view>
+    <view class="stat-item">
+      <text class="num">{{doneNum}}</text>
+      <text class="lab">已完成</text>
+    </view>
+    <view class="stat-item">
+      <text class="num">{{wrongNum}}</text>
+      <text class="lab">错题</text>
+    </view>
+  </view>
+
+  <!--打卡状态 + 闯关入口（打卡数据来自 /api/user/stats）-->
+  <view class="checkin-bar">
+    <view class="chk-info">
+      <text class="chk-title">连续打卡 {{streak}} 天{{todayDone ? ' · 今日已完成' : ' · 今日还没打卡'}}</text>
+      <view class="chk-dots">
+        <view class="chk-dot {{item.done ? 'on' : ''}}" wx:for="{{recentDays}}" wx:key="date"></view>
+      </view>
+    </view>
+    <view class="chk-go" bindtap="goChallenge">答题闯关 ›</view>
+  </view>
+
+  <!--题目列表滚动区域-->
+  <scroll-view scroll-y class="list-wrap">
+    <view class="q-card"
+          wx:for="{{questionList}}" wx:key="id"
+          bindtap="tapQuestion" data-id="{{item.id}}" data-title="{{item.title}}">
+      <view class="q-title">{{index + 1}}. {{item.title}}</view>
+      <view class="q-type">{{item.type}}</view>
+    </view>
+    <view class="empty" wx:if="{{questionList.length === 0}}">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">该题型下暂无题目</text>
+      <text class="empty-tip">换个题型标签试试，也可以去「答题闯关」找找</text>
+    </view>
+  </scroll-view>
+</view>

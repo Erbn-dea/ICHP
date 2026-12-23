@@ -1,0 +1,15 @@
+/** app.wxss **/
+/* 全局重置样式 */
+page {
+  background-color: #f8efde;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 全局容器 */
+.container {
+  width: 100%;
+  box-sizing: border-box;
+}

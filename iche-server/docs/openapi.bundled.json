@@ -1,0 +1,3506 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "非遗小百科 · 后端接口文档",
+    "version": "1.0.0",
+    "description": "微信小程序「非遗小百科」后端服务（Node.js + Express + MySQL）接口文档。\n\n**统一响应格式**\n\n```json\n{ \"code\": 0, \"message\": \"ok\", \"data\": {} }\n```\n\n| code | 含义 |\n| ---- | ---- |\n| 0    | 成功 |\n| 400  | 参数错误 |\n| 401  | 未登录 / token 失效 |\n| 404  | 资源不存在 |\n| 500  | 服务器内部错误 |\n| 502  | 微信接口请求失败 |\n\n**鉴权**：登录接口返回 `token`，之后在请求头携带 `Authorization: Bearer <token>`。\n\n**模块划分**：认证 / 非遗项目 / 体验路线 / 地图点位 / 题库答题 / 用户中心 / 搜索 / 文件上传 / 系统。\n",
+    "contact": {
+      "name": "iche-server"
+    },
+    "license": {
+      "name": "ISC",
+      "url": "https://opensource.org/licenses/ISC"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "接口统一前缀。本地开发为 http://localhost:3000/api（默认端口 3000），部署后为同源 /api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "认证",
+      "description": "微信小程序登录与 token 签发"
+    },
+    {
+      "name": "非遗项目",
+      "description": "非遗项目浏览、筛选与详情"
+    },
+    {
+      "name": "体验路线",
+      "description": "非遗体验路线浏览与沿线点位"
+    },
+    {
+      "name": "地图点位",
+      "description": "地图标记点位查询与范围筛选"
+    },
+    {
+      "name": "题库答题",
+      "description": "题库浏览、随机抽题与作答提交"
+    },
+    {
+      "name": "用户中心",
+      "description": "个人信息、答题统计、收藏夹与随笔记（均需登录）"
+    },
+    {
+      "name": "搜索",
+      "description": "搜索行为上报与搜索热词（热词按真实搜索日志统计）"
+    },
+    {
+      "name": "文件上传",
+      "description": "图片上传（需登录）"
+    },
+    {
+      "name": "系统",
+      "description": "健康检查等系统级接口"
+    }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "认证"
+        ],
+        "summary": "微信小程序登录",
+        "operationId": "authLogin",
+        "security": [],
+        "description": "小程序端调用 `wx.login()` 拿到 `code` 后调用本接口，后端通过微信\n`jscode2session` 换取 `openid`，按 openid 查找或创建用户，最后签发 JWT。\n\n- **本地联调模式**：未配置 `WX_APPID` / `WX_SECRET` 时，跳过真实微信请求，\n  统一使用固定的本地用户 `dev_openid_local`（不随 `code` 变化，避免每登录一次就新建一个用户），\n  此时 `code` 可省略，便于无小程序账号时跑通链路。\n- 需要多用户测试（如按收藏偏好做推荐）时，改用 `POST /api/auth/register` 注册不同账号。\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "wx.login 返回的临时登录凭证；未配置小程序密钥时可省略，否则必填",
+                    "example": "0a1b2c3d4e5f"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功，返回 token 与用户信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LoginResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "微信登录失败（code 无效或已被使用）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": 401,
+                  "message": "invalid code",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "502": {
+            "description": "请求微信接口失败（网络异常）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": 502,
+                  "message": "微信接口请求失败",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "认证"
+        ],
+        "summary": "账号密码注册",
+        "operationId": "authRegister",
+        "security": [],
+        "description": "用账号 + 密码注册一个本地账号（不依赖微信）。\n\n- 账号：4-20 位字母 / 数字 / 下划线，全局唯一；\n- 密码：6-32 位，服务端用 **bcrypt（加盐轮数 10）** 哈希后入库，**数据库不存储明文**，接口也不回传密码与哈希；\n- 注册成功即签发 JWT（与微信登录共用同一套令牌机制），可直接访问需登录的接口。\n\n账号已存在时同样返回 400，message 为「该账号已被注册」。\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 20,
+                    "description": "登录账号，4-20 位字母 / 数字 / 下划线",
+                    "example": "iche_user01"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 32,
+                    "description": "登录密码，6-32 位（仅以 bcrypt 哈希落库）",
+                    "example": "abc12345"
+                  },
+                  "nickname": {
+                    "type": "string",
+                    "description": "昵称，可选，缺省为「非遗爱好者」",
+                    "example": "小唐"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "注册成功，返回 token 与用户信息（不含密码字段）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "注册成功"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LoginResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数校验失败或账号已被注册",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": 400,
+                  "message": "该账号已被注册",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/auth/login-password": {
+      "post": {
+        "tags": [
+          "认证"
+        ],
+        "summary": "账号密码登录",
+        "operationId": "authLoginPassword",
+        "security": [],
+        "description": "用已注册的账号 + 密码登录。服务端用 `bcrypt.compare` \n比对哈希，比对通过后签发与微信登录相同的 JWT。\n\n**安全说明**：账号不存在与密码错误返回**同一条提示**（401「账号或密码错误」），\n不对外暴露账号是否已注册，避免被枚举探测。\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "description": "登录账号",
+                    "example": "iche_user01"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "登录密码",
+                    "example": "abc12345"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功，返回 token 与用户信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "登录成功"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LoginResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "账号或密码为空",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": 400,
+                  "message": "请输入账号和密码",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "账号或密码错误（不区分账号不存在与密码错误）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": 401,
+                  "message": "账号或密码错误",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/heritage": {
+      "get": {
+        "tags": [
+          "非遗项目"
+        ],
+        "summary": "非遗项目列表",
+        "operationId": "heritageList",
+        "security": [],
+        "description": "支持关键词与分类筛选，按 `created_at` 倒序分页返回。\n\n`category` 参数为「二选一匹配」：既匹配级别（世界级 / 国家级 / 省级），\n也匹配分类（传统技艺 / 民俗 等），命中其一即返回。\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Keyword"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "分类或级别（同时匹配 level 与 category 字段）",
+            "schema": {
+              "type": "string"
+            },
+            "example": "国家级"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HeritageListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/heritage/options": {
+      "get": {
+        "tags": [
+          "非遗项目"
+        ],
+        "summary": "非遗筛选选项字典",
+        "operationId": "heritageOptions",
+        "security": [],
+        "description": "返回级别与分类字典，**由 heritage 表实际数据聚合生成**（非前端写死），供前端动态渲染分类标签。\n\n- `levels`：按行政层级排序（世界级 → 国家级 → 省级 → 市级，未登记的排在最后）\n- `categories`：按条目数倒序\n\n数据中新增级别/分类后，标签会自动跟着出现，避免出现「标签点了筛不出结果」的情况。\n",
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HeritageOptions"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/heritage/{id}": {
+      "get": {
+        "tags": [
+          "非遗项目"
+        ],
+        "summary": "非遗项目详情",
+        "operationId": "heritageDetail",
+        "security": [],
+        "description": "按 id 返回非遗项目详情，含详细介绍、图集、历史渊源、制作技艺等长文字段，以及项目档案（传承人 / 保护单位 / 名录批次）与音视频地址（均可为空）。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/HeritageId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Heritage"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/route": {
+      "get": {
+        "tags": [
+          "体验路线"
+        ],
+        "summary": "路线列表",
+        "operationId": "routeList",
+        "security": [],
+        "description": "支持关键词（名称 / 介绍）与分类筛选，按 `hot` 倒序、再按 `created_at` 倒序分页返回。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Keyword"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "路线分类（精确匹配 route.category）",
+            "schema": {
+              "type": "string"
+            },
+            "example": "传统技艺"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RouteListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/route/options": {
+      "get": {
+        "tags": [
+          "体验路线"
+        ],
+        "summary": "路线分类选项字典",
+        "operationId": "routeOptions",
+        "security": [],
+        "description": "返回路线分类列表，**由 route 表实际数据聚合生成**（非前端写死），供前端动态渲染筛选标签，按路线条数倒序。\n数据中新增分类后标签会自动出现，避免出现「标签点了筛不出结果」的情况。\n",
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RouteOptions"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/route/{id}": {
+      "get": {
+        "tags": [
+          "体验路线"
+        ],
+        "summary": "路线详情",
+        "operationId": "routeDetail",
+        "security": [],
+        "description": "按 id 返回路线基础信息与路线介绍长文。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RouteId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Route"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/route/{id}/points": {
+      "get": {
+        "tags": [
+          "体验路线"
+        ],
+        "summary": "路线沿线点位",
+        "operationId": "routePoints",
+        "security": [],
+        "description": "返回该路线按 `sort` 升序排列的所有点位（含关联非遗项目名），\n并附带回传 `center`（所有有效点位经纬度均值），供地图组件居中显示。\n路线无点位或点位缺少经纬度时 `center` 为 `null`。\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RouteId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RoutePointsData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/point": {
+      "get": {
+        "tags": [
+          "地图点位"
+        ],
+        "summary": "点位列表",
+        "operationId": "pointList",
+        "security": [],
+        "description": "支持关键词与「地图可视区」经纬度范围筛选，按 id 升序分页。\n\n**范围筛选为全有或全无**：`minLat` / `maxLat` / `minLng` / `maxLng`\n四个参数必须同时传入才会生效，否则忽略范围条件返回全部点位。\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Keyword"
+          },
+          {
+            "name": "minLat",
+            "in": "query",
+            "required": false,
+            "description": "可视区最小纬度（需与其他三个范围参数同时传入）",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 31.1
+          },
+          {
+            "name": "maxLat",
+            "in": "query",
+            "required": false,
+            "description": "可视区最大纬度",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 31.5
+          },
+          {
+            "name": "minLng",
+            "in": "query",
+            "required": false,
+            "description": "可视区最小经度",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 120.4
+          },
+          {
+            "name": "maxLng",
+            "in": "query",
+            "required": false,
+            "description": "可视区最大经度",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 120.8
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSizeLarge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PointListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/point/{id}": {
+      "get": {
+        "tags": [
+          "地图点位"
+        ],
+        "summary": "点位详情",
+        "operationId": "pointDetail",
+        "security": [],
+        "description": "按 id 返回点位详情，并附带关联非遗项目名称 `heritage_name`。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PointId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Point"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "heritage_name": {
+                              "type": "string",
+                              "nullable": true,
+                              "description": "关联非遗项目名",
+                              "example": "苏绣"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/question": {
+      "get": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "题目列表",
+        "operationId": "questionList",
+        "security": [],
+        "description": "按题型筛选，按 id 升序分页返回。列表项不含选项与答案。",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "题型筛选",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "单选题",
+                "多选题",
+                "判断题",
+                "简答题"
+              ]
+            },
+            "example": "单选题"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/QuestionListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/question/quiz": {
+      "get": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "随机抽题（模拟小测 / 闯关）",
+        "operationId": "questionQuiz",
+        "security": [],
+        "description": "随机抽取若干题目组成一套小测 / 一个关卡，返回**含 options / answer / analysis 的全量字段**，\n便于客户端成套渲染与判分。\n\n未指定 `type` 时，只从可自动判分的「单选题 / 判断题」中抽取。\n\n**闯关用法**：传 `category` 按分类章节抽题，配 `difficultyMin` / `difficultyMax` 控制难度档位；\n某分类剩余题量不足 `count` 时，返回实际能抽到的条数（不会补足）。\n",
+        "parameters": [
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "description": "抽题数量，默认 5，上限 20（超出按 20 处理）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            },
+            "example": 5
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "指定题型；不传则仅在单选题 / 判断题中抽取",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "单选题",
+                "多选题",
+                "判断题",
+                "简答题"
+              ]
+            },
+            "example": "单选题"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "按非遗分类抽题（闯关章节），如「传统技艺」",
+            "schema": {
+              "type": "string"
+            },
+            "example": "传统技艺"
+          },
+          {
+            "name": "difficultyMin",
+            "in": "query",
+            "required": false,
+            "description": "难度下限（1-5），0 或不传表示不限",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "default": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "difficultyMax",
+            "in": "query",
+            "required": false,
+            "description": "难度上限（1-5），0 或不传表示不限",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "default": 0
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Question"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/question/options": {
+      "get": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "题库字典（题型 / 分类统计）",
+        "operationId": "questionOptions",
+        "security": [],
+        "description": "返回题型列表与分类统计，**由 question 表实际数据聚合生成**（非前端写死）。\n\n- `types`：题型列表\n- `categories[].total`：该分类题目总数\n- `categories[].auto`：该分类下「可自动判分」的题量（单选题 + 判断题）——闯关只在这些题里抽题\n\n用于「闯关」按分类切关卡、题库页生成分类筛选标签。\n",
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/QuestionOptions"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/question/{id}": {
+      "get": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "题目详情",
+        "operationId": "questionDetail",
+        "security": [],
+        "description": "按 id 返回题目详情，含选项、参考答案与解析。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QuestionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Question"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/question/submit": {
+      "post": {
+        "tags": [
+          "题库答题"
+        ],
+        "summary": "提交作答（需登录）",
+        "operationId": "questionSubmit",
+        "description": "提交某题答案，后端与标准答案比对后写入答题记录，并回传判定结果。\n\n比对规则：与 `question.answer` 字符串 `trim` 后全等即判为正确\n（多选题按传入顺序整体比对，客户端需保证顺序一致）。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "questionId",
+                  "answer"
+                ],
+                "properties": {
+                  "questionId": {
+                    "type": "integer",
+                    "description": "题目 id",
+                    "example": 1
+                  },
+                  "answer": {
+                    "description": "用户作答内容（选项 id 或文本）",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "example": "B"
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "description": "本次作答耗时（秒），可选，缺省 0；负数按 0 处理",
+                    "minimum": 0,
+                    "default": 0,
+                    "example": 12
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "提交成功（无论答对答错均返回 200，由 isCorrect 区分）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SubmitResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/profile": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "获取个人资料",
+        "operationId": "userGetProfile",
+        "description": "返回当前登录用户资料（依据 token 中的用户 id）。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "更新个人资料",
+        "operationId": "userUpdateProfile",
+        "description": "**局部更新**：仅传入的字段会被更新，未传字段保持原值。\n可更新字段白名单：`nickname` / `avatar` / `gender` / `phone` / `region` / `bio`，\n其余字段会被忽略。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nickname": {
+                    "type": "string",
+                    "example": "苏绣小达人"
+                  },
+                  "avatar": {
+                    "type": "string",
+                    "description": "头像 URL",
+                    "example": "/static/uploads/1730000000-1.png"
+                  },
+                  "gender": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1,
+                      2
+                    ],
+                    "description": "0 未知 / 1 男 / 2 女",
+                    "example": 1
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "13800000000"
+                  },
+                  "region": {
+                    "type": "string",
+                    "example": "苏州"
+                  },
+                  "bio": {
+                    "type": "string",
+                    "example": "热爱非遗"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功，返回更新后的完整用户信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "更新成功"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/stats": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "答题统计",
+        "operationId": "userStats",
+        "description": "返回答题统计（口径为「每题最近一次作答」），用于个人中心展示积分与学习时长。\n\n同时返回打卡信息：`streak`（连续打卡天数）、`todayDone`（今天是否已打卡）、`recentDays`（最近 7 天打卡情况）。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudyStats"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/wrong-questions": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "错题列表",
+        "operationId": "userWrongQuestions",
+        "description": "返回错题本数据：以「每题最近一次作答」为准，仅保留最近一次答错的题目\n（若某题最近已答对，则自动移出错题本）。按最近作答时间倒序。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WrongQuestion"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/recommend": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "猜你喜欢",
+        "operationId": "userRecommend",
+        "description": "基于用户收藏的**分类偏好**推荐「尚未收藏」的非遗项目（偏好度高的分类优先，同偏好下随机）。\n\n- 候选不足时，用「最新入库且未收藏」的项目补齐，保证总有内容可展示；\n- 用户还没有任何收藏时，退化为「最新入库」若干条；\n- 不会返回已收藏的项目。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "返回条数，默认 6，上限 20",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 6
+            },
+            "example": 6
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HeritageListData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/favorites": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "收藏列表",
+        "operationId": "userFavoriteList",
+        "description": "返回当前用户收藏的非遗项目，按收藏时间倒序。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FavoriteItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "新增收藏",
+        "operationId": "userAddFavorite",
+        "description": "收藏指定非遗项目。**幂等**：重复收藏不会报错，\n通过返回的 `message` 区分「收藏成功」与「已收藏过」。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "heritageId"
+                ],
+                "properties": {
+                  "heritageId": {
+                    "type": "integer",
+                    "description": "非遗项目 id",
+                    "minimum": 1,
+                    "example": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "操作完成（收藏成功或已收藏过）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "收藏成功"
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/favorites/{heritageId}": {
+      "delete": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "取消收藏",
+        "operationId": "userRemoveFavorite",
+        "description": "取消收藏指定非遗项目；即使原本未收藏也返回成功（幂等删除）。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FavoriteHeritageId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "已取消收藏",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "已取消收藏"
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/favorite-routes": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "路线收藏列表",
+        "operationId": "userFavoriteRouteList",
+        "description": "返回当前用户收藏的**体验路线**，按收藏时间倒序。\n\n与 `/user/favorites`（非遗收藏）共用 favorite 表，靠 `target_type` 区分：\n非遗收藏 `heritage_id` 有值、路线收藏 `route_id` 有值。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RouteFavoriteItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "新增路线收藏",
+        "operationId": "userAddRouteFavorite",
+        "description": "收藏指定体验路线。**幂等**：重复收藏不会报错，\n通过返回的 `message` 区分「收藏成功」与「已收藏过」。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "routeId"
+                ],
+                "properties": {
+                  "routeId": {
+                    "type": "integer",
+                    "description": "体验路线 id",
+                    "minimum": 1,
+                    "example": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "收藏结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "「收藏成功」或「已收藏过」",
+                      "example": "收藏成功"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/favorite-routes/{routeId}": {
+      "delete": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "取消路线收藏",
+        "operationId": "userRemoveFavoriteRoute",
+        "description": "取消收藏指定路线。**幂等**：该路线未被收藏时同样返回成功。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "routeId",
+            "in": "path",
+            "required": true,
+            "description": "体验路线 id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "取消成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "已取消收藏"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/notes": {
+      "get": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "笔记列表",
+        "operationId": "userNoteList",
+        "description": "返回当前用户的随笔记，按创建时间倒序，并附带关联非遗项目名。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NoteItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "新增笔记",
+        "operationId": "userAddNote",
+        "description": "新建一条随笔记，`heritageId` 可选（可写与非遗无关的通用笔记）。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "content"
+                ],
+                "properties": {
+                  "heritageId": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "关联非遗项目 id，可空",
+                    "example": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "标题，必填",
+                    "example": "苏绣参观记录"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "正文，必填",
+                    "example": "今天在博物馆看到了双面绣……"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "笔记已保存，返回新笔记 id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "笔记已保存"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/NoteCreated"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/user/notes/{id}": {
+      "delete": {
+        "tags": [
+          "用户中心"
+        ],
+        "summary": "删除笔记",
+        "operationId": "userRemoveNote",
+        "description": "删除本人某条笔记；后端以 `user_id + id` 双重条件删除，越权删除他人笔记会因影响行数为 0 而返回 404。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/NoteId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "笔记已删除",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "笔记已删除"
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "笔记不存在或不属于当前用户",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": 404,
+                  "message": "笔记不存在",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/search/log": {
+      "post": {
+        "tags": [
+          "搜索"
+        ],
+        "summary": "上报搜索关键词",
+        "operationId": "searchLog",
+        "security": [],
+        "description": "记录一次搜索行为，作为「搜索热词」统计的数据来源。\n\n- **无需登录**：未登录也可调用（仅记录关键词与结果数）；若携带有效 token，\n  则一并记录用户 id（可选鉴权 —— token 缺失或无效都不会报错）。\n- 关键词会去除首尾空白并截断到 64 字符；关键词为空时直接返回 `logged: false`。\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "keyword"
+                ],
+                "properties": {
+                  "keyword": {
+                    "type": "string",
+                    "description": "搜索关键词",
+                    "example": "苏绣"
+                  },
+                  "resultCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "本次搜索命中的结果条数（非遗 + 路线）",
+                    "example": 3
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "记录结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "logged": {
+                          "type": "boolean",
+                          "description": "是否已记录（关键词为空时为 false）",
+                          "example": true
+                        },
+                        "keyword": {
+                          "type": "string",
+                          "description": "实际记录的关键词",
+                          "example": "苏绣"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/search/hot": {
+      "get": {
+        "tags": [
+          "搜索"
+        ],
+        "summary": "搜索热词",
+        "operationId": "searchHot",
+        "security": [],
+        "description": "返回搜索热词，供搜索页标签展示。\n\n统计规则：取近 `days` 天的搜索日志，按关键词出现次数倒序，且仅统计长度 2~12 字、\n不在无效词黑名单中的关键词（过长文本、单字、测试词不会被当成热词）。\n\n**真实数据不足时用预设词补齐**，保证冷启动（日志为空）时热词栏也不会空白。\n",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "返回条数，默认 8，上限 20",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 8
+            },
+            "example": 8
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "统计最近多少天，默认 30，上限 365",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365,
+              "default": 30
+            },
+            "example": 30
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "list": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "热词列表（真实统计 + 预设词补齐）",
+                          "example": [
+                            "苏绣",
+                            "昆曲",
+                            "剪纸",
+                            "京剧"
+                          ]
+                        },
+                        "real": {
+                          "type": "array",
+                          "description": "其中的真实统计词，按出现次数倒序",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "keyword": {
+                                "type": "string",
+                                "example": "苏绣"
+                              },
+                              "cnt": {
+                                "type": "integer",
+                                "description": "出现次数",
+                                "example": 4
+                              }
+                            }
+                          }
+                        },
+                        "presetCount": {
+                          "type": "integer",
+                          "description": "用预设词补齐的条数",
+                          "example": 4
+                        },
+                        "days": {
+                          "type": "integer",
+                          "description": "本次统计覆盖的天数",
+                          "example": 30
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/upload/image": {
+      "post": {
+        "tags": [
+          "文件上传"
+        ],
+        "summary": "上传单张图片（需登录）",
+        "operationId": "uploadImage",
+        "description": "上传单张图片，用于头像、笔记配图等场景。\n\n- 表单字段名固定为 `file`\n- 允许类型：`image/jpeg`、`image/png`、`image/gif`、`image/webp`\n- 单张大小上限 **5MB**\n- 文件名由后端按「时间戳-随机串 + 原扩展名」生成，落盘至 `uploads/`\n\n返回的 `url` 为相对路径，前端需拼接服务根地址访问（如 `http://localhost:3000/static/uploads/xxx.png`）。\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "图片文件"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "上传成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "上传成功"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UploadResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "未接收到文件 / 非图片类型 / 超出大小限制（multer 错误统一转 400）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "noFile": {
+                    "summary": "未接收到文件",
+                    "value": {
+                      "code": 400,
+                      "message": "未接收到文件",
+                      "data": null
+                    }
+                  },
+                  "badType": {
+                    "summary": "非图片文件",
+                    "value": {
+                      "code": 400,
+                      "message": "仅支持上传图片文件",
+                      "data": null
+                    }
+                  },
+                  "tooLarge": {
+                    "summary": "超出大小限制",
+                    "value": {
+                      "code": 400,
+                      "message": "上传失败：File too large",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "系统"
+        ],
+        "summary": "健康检查",
+        "operationId": "healthCheck",
+        "description": "探活接口，可用于部署检查与前端连通性自测。无需鉴权。",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "服务正常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "example": "up"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "登录接口返回的 token，后续请求放入请求头：\n`Authorization: Bearer <token>`\n校验失败（缺失 / 格式错误 / 过期 / 签名不符）统一返回 401， 由 src/middlewares/auth.js 注入 `req.user = { id, openid, ... }`。\n"
+      }
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "description": "用户信息（对应 user 表，已剔除敏感字段）",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "openid": {
+            "type": "string",
+            "description": "微信 openid",
+            "example": "dev_openid_abc123"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "非遗爱好者"
+          },
+          "avatar": {
+            "type": "string",
+            "description": "头像 URL",
+            "example": "/static/uploads/1730000000-123.png"
+          },
+          "gender": {
+            "type": "integer",
+            "description": "性别 0 未知 / 1 男 / 2 女",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "example": 0
+          },
+          "phone": {
+            "type": "string",
+            "example": ""
+          },
+          "region": {
+            "type": "string",
+            "description": "所在地区",
+            "example": "苏州"
+          },
+          "bio": {
+            "type": "string",
+            "description": "个人简介",
+            "example": "热爱非遗的手艺人"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "创建时间（dateStrings 模式，字符串返回）",
+            "example": "2026-01-01 10:00:00"
+          }
+        }
+      },
+      "LoginResult": {
+        "type": "object",
+        "description": "登录结果",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "JWT，后续放 Authorization: Bearer <token>",
+            "example": "eyJhbGciOiJIUzI1NiIs..."
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "统一错误响应（data 恒为 null）",
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "错误码：400 / 401 / 404 / 500 / 502（502 为微信接口请求失败）",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "example": "参数错误"
+          },
+          "data": {
+            "description": "恒为 null",
+            "example": null
+          }
+        }
+      },
+      "HeritageListItem": {
+        "type": "object",
+        "description": "非遗列表项（列表接口精简字段）",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "苏绣"
+          },
+          "category": {
+            "type": "string",
+            "description": "分类：传统技艺 / 民俗 / 戏剧 等",
+            "example": "传统技艺"
+          },
+          "level": {
+            "type": "string",
+            "description": "级别：世界级 / 国家级 / 省级",
+            "example": "国家级"
+          },
+          "summary": {
+            "type": "string",
+            "description": "一句话简介",
+            "example": "一针一线，织就江南雅韵"
+          },
+          "cover": {
+            "type": "string",
+            "description": "封面图 URL",
+            "example": ""
+          },
+          "region": {
+            "type": "string",
+            "example": "苏州"
+          }
+        }
+      },
+      "HeritageListData": {
+        "type": "object",
+        "description": "非遗列表分页数据",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeritageListItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "符合条件的总条数",
+            "example": 42
+          }
+        }
+      },
+      "HeritageOptions": {
+        "type": "object",
+        "description": "非遗筛选选项字典（由数据聚合生成，非写死）",
+        "required": [
+          "levels",
+          "categories"
+        ],
+        "properties": {
+          "levels": {
+            "type": "array",
+            "description": "级别字典，按行政层级排序（世界级 → 国家级 → 省级 → 市级）",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "世界级",
+              "国家级",
+              "省级",
+              "市级"
+            ]
+          },
+          "categories": {
+            "type": "array",
+            "description": "分类字典，按条目数倒序",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "传统技艺",
+              "民俗",
+              "传统戏剧"
+            ]
+          }
+        }
+      },
+      "Heritage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/HeritageListItem"
+          },
+          {
+            "type": "object",
+            "description": "非遗详情（追加长文与工艺字段）",
+            "properties": {
+              "intro": {
+                "type": "string",
+                "description": "详细介绍（长文）",
+                "example": "苏绣是……"
+              },
+              "gallery": {
+                "type": "string",
+                "description": "图集，JSON 数组字符串（如 `[\"url1\",\"url2\"]`）",
+                "example": "[\"/static/uploads/a.png\"]"
+              },
+              "origin": {
+                "type": "string",
+                "description": "历史渊源"
+              },
+              "skill": {
+                "type": "string",
+                "description": "制作技艺 / 工艺"
+              },
+              "inheritor": {
+                "type": "string",
+                "description": "代表性传承人（可空，待官方名录补录）"
+              },
+              "org": {
+                "type": "string",
+                "description": "保护单位"
+              },
+              "batch": {
+                "type": "string",
+                "description": "名录批次 / 名录名称，如「第一批国家级非物质文化遗产名录」"
+              },
+              "video_url": {
+                "type": "string",
+                "description": "宣传视频 URL"
+              },
+              "audio_url": {
+                "type": "string",
+                "description": "音频 URL（传承人口述 / 传统乐曲）"
+              },
+              "created_at": {
+                "type": "string",
+                "example": "2026-01-01 10:00:00"
+              }
+            }
+          }
+        ]
+      },
+      "RouteListItem": {
+        "type": "object",
+        "description": "路线列表项",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "苏绣寻访一日游"
+          },
+          "category": {
+            "type": "string",
+            "description": "路线分类",
+            "example": "传统技艺"
+          },
+          "cover": {
+            "type": "string",
+            "description": "封面图 URL",
+            "example": ""
+          },
+          "duration": {
+            "type": "string",
+            "description": "建议时长文案",
+            "example": "3小时"
+          },
+          "distance": {
+            "type": "string",
+            "description": "里程(km)，DECIMAL 以字符串返回",
+            "example": "12.50"
+          },
+          "hot": {
+            "type": "integer",
+            "description": "热度（列表按它倒序）",
+            "example": 128
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-01-01 10:00:00"
+          }
+        }
+      },
+      "RouteListData": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteListItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "example": 8
+          }
+        }
+      },
+      "RouteOptions": {
+        "type": "object",
+        "description": "路线筛选选项字典（由数据聚合生成，非写死）",
+        "required": [
+          "categories"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "description": "路线分类字典，按路线条数倒序",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "传统技艺",
+              "传统音乐",
+              "传统戏剧"
+            ]
+          }
+        }
+      },
+      "Route": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RouteListItem"
+          },
+          {
+            "type": "object",
+            "description": "路线详情（追加路线介绍）",
+            "properties": {
+              "description": {
+                "type": "string",
+                "description": "路线介绍长文"
+              }
+            }
+          }
+        ]
+      },
+      "RoutePoint": {
+        "type": "object",
+        "description": "路线关联点位（在 Point 基础上附带非遗名与路线内排序）",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "苏绣博物馆"
+          },
+          "heritage_id": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "latitude": {
+            "type": "string",
+            "example": "31.298886"
+          },
+          "longitude": {
+            "type": "string",
+            "example": "120.585316"
+          },
+          "intro": {
+            "type": "string",
+            "description": "点位介绍"
+          },
+          "address": {
+            "type": "string",
+            "example": "苏州市姑苏区××路 1 号"
+          },
+          "cover": {
+            "type": "string",
+            "example": ""
+          },
+          "heritage_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "关联非遗项目名",
+            "example": "苏绣"
+          },
+          "sort": {
+            "type": "integer",
+            "description": "在路线中的排序（升序）",
+            "example": 1
+          }
+        }
+      },
+      "GeoCenter": {
+        "type": "object",
+        "nullable": true,
+        "description": "地图中心点（沿线点位经纬度均值；无有效点位时为 null）",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "example": 31.298886
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "example": 120.585316
+          }
+        }
+      },
+      "RoutePointsData": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutePoint"
+            }
+          },
+          "center": {
+            "$ref": "#/components/schemas/GeoCenter"
+          }
+        }
+      },
+      "Point": {
+        "type": "object",
+        "description": "地图点位",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "苏绣博物馆"
+          },
+          "heritage_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "关联非遗项目 id",
+            "example": 1
+          },
+          "latitude": {
+            "type": "string",
+            "description": "纬度，DECIMAL 以字符串返回",
+            "example": "31.298886"
+          },
+          "longitude": {
+            "type": "string",
+            "description": "经度，DECIMAL 以字符串返回",
+            "example": "120.585316"
+          },
+          "address": {
+            "type": "string",
+            "example": "苏州市姑苏区××路 1 号"
+          },
+          "intro": {
+            "type": "string",
+            "description": "点位介绍"
+          },
+          "cover": {
+            "type": "string",
+            "description": "封面图 URL",
+            "example": ""
+          }
+        }
+      },
+      "PointListData": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "example": 120
+          }
+        }
+      },
+      "QuestionListItem": {
+        "type": "object",
+        "description": "题目列表项（不含答案）",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "苏绣被列入哪一级非物质文化遗产名录？"
+          },
+          "type": {
+            "type": "string",
+            "description": "题型",
+            "enum": [
+              "单选题",
+              "多选题",
+              "判断题",
+              "简答题"
+            ],
+            "example": "单选题"
+          },
+          "category": {
+            "type": "string",
+            "description": "题目分类（对应非遗分类）",
+            "example": "传统技艺"
+          },
+          "difficulty": {
+            "type": "integer",
+            "description": "难度 1-5",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 2
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-01-01 10:00:00"
+          }
+        }
+      },
+      "QuestionListData": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionListItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "example": 60
+          }
+        }
+      },
+      "Question": {
+        "type": "object",
+        "description": "题目详情（含选项与参考答案）",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "苏绣被列入哪一级非物质文化遗产名录？"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "单选题",
+              "多选题",
+              "判断题",
+              "简答题"
+            ],
+            "example": "单选题"
+          },
+          "category": {
+            "type": "string",
+            "example": "传统技艺"
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 2
+          },
+          "options": {
+            "type": "string",
+            "nullable": true,
+            "description": "选项，JSON 数组字符串；判断题 / 简答题为空",
+            "example": "[{\"id\":\"A\",\"text\":\"世界级\"},{\"id\":\"B\",\"text\":\"国家级\"}]"
+          },
+          "answer": {
+            "type": "string",
+            "description": "参考答案（选项 id 或文本）",
+            "example": "B"
+          },
+          "analysis": {
+            "type": "string",
+            "nullable": true,
+            "description": "答案解析"
+          }
+        }
+      },
+      "QuestionOptions": {
+        "type": "object",
+        "description": "题库字典（由数据聚合生成，非写死）",
+        "required": [
+          "types",
+          "categories"
+        ],
+        "properties": {
+          "types": {
+            "type": "array",
+            "description": "题型列表",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "单选题",
+              "判断题",
+              "简答题"
+            ]
+          },
+          "categories": {
+            "type": "array",
+            "description": "分类统计，按题目总数倒序",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "分类名（与非遗分类一致）",
+                  "example": "传统技艺"
+                },
+                "total": {
+                  "type": "integer",
+                  "description": "该分类题目总数",
+                  "example": 48
+                },
+                "auto": {
+                  "type": "integer",
+                  "description": "该分类下可自动判分的题量（单选 + 判断），闯关只用这些题",
+                  "example": 36
+                }
+              }
+            }
+          }
+        }
+      },
+      "SubmitResult": {
+        "type": "object",
+        "description": "作答判定结果",
+        "properties": {
+          "questionId": {
+            "type": "integer",
+            "example": 1
+          },
+          "isCorrect": {
+            "type": "boolean",
+            "description": "本次是否答对",
+            "example": true
+          },
+          "correctAnswer": {
+            "type": "string",
+            "description": "标准答案",
+            "example": "B"
+          }
+        }
+      },
+      "StudyStats": {
+        "type": "object",
+        "description": "答题统计（口径：每题取最近一次作答）",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "description": "已作答题目数（去重）",
+            "example": 12
+          },
+          "correct": {
+            "type": "integer",
+            "description": "最近一次答对的题目数",
+            "example": 9
+          },
+          "wrong": {
+            "type": "integer",
+            "description": "最近一次答错的题目数（= 错题本数量）",
+            "example": 3
+          },
+          "total": {
+            "type": "integer",
+            "description": "累计作答次数（含重复练习）",
+            "example": 18
+          },
+          "points": {
+            "type": "integer",
+            "description": "答题积分（答对题数 × 10）",
+            "example": 90
+          },
+          "duration": {
+            "type": "integer",
+            "description": "累计作答耗时（秒）",
+            "example": 720
+          },
+          "studyText": {
+            "type": "string",
+            "description": "学习时长展示文案",
+            "example": "12 分钟"
+          },
+          "streak": {
+            "type": "integer",
+            "description": "连续打卡天数（以有答题记录的自然日计；今天没答但昨天答过仍保留）",
+            "example": 3
+          },
+          "todayDone": {
+            "type": "boolean",
+            "description": "今天是否已打卡",
+            "example": true
+          },
+          "recentDays": {
+            "type": "array",
+            "description": "最近 7 天打卡情况（含今天，用于打卡日历）",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "日期 YYYY-MM-DD",
+                  "example": "2026-09-21"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "展示用的 MM-DD",
+                  "example": "09-21"
+                },
+                "done": {
+                  "type": "boolean",
+                  "description": "当天是否有答题记录",
+                  "example": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "WrongQuestion": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Question"
+          },
+          {
+            "type": "object",
+            "description": "错题项（题目全量字段 + 最近作答时间）",
+            "properties": {
+              "last_at": {
+                "type": "string",
+                "description": "最近一次答错时间",
+                "example": "2026-01-01 10:00:00"
+              }
+            }
+          }
+        ]
+      },
+      "FavoriteItem": {
+        "type": "object",
+        "description": "收藏项（收藏表 JOIN 非遗表）",
+        "properties": {
+          "favorite_id": {
+            "type": "integer",
+            "description": "收藏记录 id",
+            "example": 10
+          },
+          "heritage_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "created_at": {
+            "type": "string",
+            "description": "收藏时间",
+            "example": "2026-01-01 10:00:00"
+          },
+          "name": {
+            "type": "string",
+            "description": "非遗名称",
+            "example": "苏绣"
+          },
+          "category": {
+            "type": "string",
+            "example": "传统技艺"
+          },
+          "cover": {
+            "type": "string",
+            "example": ""
+          },
+          "summary": {
+            "type": "string",
+            "example": "一针一线，织就江南雅韵"
+          },
+          "level": {
+            "type": "string",
+            "description": "非遗级别",
+            "example": "国家级"
+          },
+          "region": {
+            "type": "string",
+            "description": "所在地区",
+            "example": "苏州"
+          }
+        }
+      },
+      "RouteFavoriteItem": {
+        "type": "object",
+        "description": "路线收藏项（收藏表 JOIN 路线表）",
+        "properties": {
+          "favorite_id": {
+            "type": "integer",
+            "description": "收藏记录 id",
+            "example": 5
+          },
+          "route_id": {
+            "type": "integer",
+            "description": "体验路线 id",
+            "example": 1
+          },
+          "created_at": {
+            "type": "string",
+            "description": "收藏时间",
+            "example": "2026-01-01 10:00:00"
+          },
+          "name": {
+            "type": "string",
+            "description": "路线名称",
+            "example": "江南苏绣寻艺线"
+          },
+          "category": {
+            "type": "string",
+            "description": "路线分类",
+            "example": "传统技艺"
+          },
+          "cover": {
+            "type": "string",
+            "example": "/static/uploads/h1-1.jpg"
+          },
+          "duration": {
+            "type": "string",
+            "description": "行程时长",
+            "example": "2日"
+          },
+          "distance": {
+            "type": "number",
+            "description": "总里程（km）",
+            "example": 12.5
+          },
+          "summary": {
+            "type": "string",
+            "description": "路线简介（取自 route.description）",
+            "example": "从苏州绣坊到绣品博物馆，跟着绣娘走一遍苏绣的百年"
+          }
+        }
+      },
+      "NoteItem": {
+        "type": "object",
+        "description": "随笔记项",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 5
+          },
+          "title": {
+            "type": "string",
+            "example": "苏绣参观记录"
+          },
+          "content": {
+            "type": "string",
+            "example": "今天在博物馆看到了双面绣……"
+          },
+          "heritage_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "关联非遗项目（可空）",
+            "example": 1
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-01-01 10:00:00"
+          },
+          "heritage_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "关联非遗项目名",
+            "example": "苏绣"
+          }
+        }
+      },
+      "NoteCreated": {
+        "type": "object",
+        "description": "新建笔记返回",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "新笔记 id",
+            "example": 6
+          }
+        }
+      },
+      "UploadResult": {
+        "type": "object",
+        "description": "上传结果",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "可直接访问的静态路径",
+            "example": "/static/uploads/1730000000-123.png"
+          },
+          "filename": {
+            "type": "string",
+            "example": "1730000000-123.png"
+          }
+        }
+      },
+      "ApiResponse": {
+        "type": "object",
+        "description": "统一响应信封",
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务码，0 表示成功；非 0 为失败",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "提示信息",
+            "example": "ok"
+          },
+          "data": {
+            "description": "业务数据，结构由各接口决定；无数据时为 null"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "Keyword": {
+        "name": "keyword",
+        "in": "query",
+        "required": false,
+        "description": "模糊搜索关键词",
+        "schema": {
+          "type": "string"
+        },
+        "example": "苏绣"
+      },
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "description": "页码，从 1 开始；非法值回退为 1",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "example": 1
+      },
+      "PageSize": {
+        "name": "pageSize",
+        "in": "query",
+        "required": false,
+        "description": "每页条数，默认 10，上限 200（超出按 200 处理）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 10
+        },
+        "example": 10
+      },
+      "HeritageId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "非遗项目 id",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "example": 1
+      },
+      "RouteId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "路线 id",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "example": 1
+      },
+      "PageSizeLarge": {
+        "name": "pageSize",
+        "in": "query",
+        "required": false,
+        "description": "每页条数，默认 20，上限 100（超出按 100 处理）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        },
+        "example": 20
+      },
+      "PointId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "点位 id",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "example": 1
+      },
+      "QuestionId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "题目 id",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "example": 1
+      },
+      "FavoriteHeritageId": {
+        "name": "heritageId",
+        "in": "path",
+        "required": true,
+        "description": "要取消收藏的非遗项目 id",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "example": 1
+      },
+      "NoteId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "笔记 id（仅能删除本人笔记）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "example": 5
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "参数错误（code=400），如缺少必填参数、id 非法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 400,
+              "message": "参数错误",
+              "data": null
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "服务器内部错误（code=500）",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 500,
+              "message": "服务器内部错误",
+              "data": null
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "资源不存在（code=404），也可能是路由未匹配（接口不存在）",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 404,
+              "message": "未找到该非遗项目",
+              "data": null
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录 / 凭证缺失 / token 失效过期（code=401）",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "noToken": {
+                "summary": "未携带 token",
+                "value": {
+                  "code": 401,
+                  "message": "未登录或缺少访问凭证",
+                  "data": null
+                }
+              },
+              "invalidToken": {
+                "summary": "token 失效或过期",
+                "value": {
+                  "code": 401,
+                  "message": "登录状态已失效，请重新登录",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

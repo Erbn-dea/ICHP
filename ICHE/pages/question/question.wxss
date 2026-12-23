@@ -1,0 +1,214 @@
+page {
+  background-color: #f7f3ee;
+  font-size: 28rpx;
+  color: #333;
+}
+
+/* 页面纵向弹性布局：列表自动占满剩余高度 */
+/* 高度由 JS 注入 pageHeight（已扣 tabBar 与安全区）；此处的 calc 仅为兜底 */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 100rpx - env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+/*头部（固定高度，不被列表挤压）*/
+.page-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 30rpx;
+  background: #ffffff;
+}
+.title {
+  font-size: 32rpx;
+  font-weight: 500;
+}
+
+/*横向标签*/
+.tag-scroll {
+  flex-shrink: 0;         /* 固定高度，不被列表挤压 */
+  margin: 24rpx 0;
+  white-space: nowrap;
+  padding-left: 30rpx;
+}
+.tag-item {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  margin-right: 16rpx;
+  background: #fff;
+  border-radius: 40rpx;
+  font-size: 26rpx;
+}
+.tag-item.active {
+  background-color: #c89b68;
+  color: #fff;
+}
+
+/*刷题模式卡片*/
+.mode-box {
+  flex-shrink: 0;         /* 固定高度，不被列表挤压 */
+  display: flex;
+  gap: 20rpx;
+  padding: 0 30rpx;
+}
+.mode-card {
+  flex:1;
+  background:#fff;
+  border-radius:16rpx;
+  padding:30rpx 16rpx;
+  text-align:center;
+}
+.mode-icon {
+  width:76rpx;
+  height:76rpx;
+  background:#f7efe2;
+  border-radius:50%;
+  margin:0 auto 16rpx;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:38rpx;
+  line-height:1;
+}
+.mode-name {
+  font-size:28rpx;
+  font-weight:500;
+  margin-bottom:8rpx;
+}
+.mode-tip {
+  font-size:22rpx;
+  color:#888;
+}
+
+/*数据统计栏*/
+.stat-box {
+  flex-shrink: 0;         /* 固定高度，不被列表挤压 */
+  display:flex;
+  margin:30rpx;
+  background:#fff;
+  border-radius:16rpx;
+  padding:30rpx 0;
+}
+.stat-item {
+  flex:1;
+  text-align:center;
+}
+.num {
+  display:block;
+  font-size:36rpx;
+  font-weight:bold;
+  color:#c89b68;
+}
+.lab {
+  font-size:24rpx;
+  color:#777;
+}
+
+/*打卡状态 + 闯关入口*/
+.checkin-bar {
+  flex-shrink: 0;         /* 固定高度，不被列表挤压 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 30rpx 26rpx;
+  padding: 22rpx 26rpx;
+  background: linear-gradient(135deg, #f8efde, #f3e3c8);
+  border: 1rpx solid #e6cfae;
+  border-radius: 18rpx;
+}
+
+.chk-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-right: 18rpx;
+}
+
+.chk-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #8a5a2b;
+}
+
+.chk-dots {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+
+.chk-dot {
+  width: 26rpx;
+  height: 12rpx;
+  border-radius: 6rpx;
+  background: #ded0b8;
+}
+
+.chk-dot.on {
+  background: linear-gradient(135deg, #e08942, #b8541f);
+}
+
+.chk-go {
+  flex: 0 0 auto;
+  padding: 12rpx 30rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #e08942, #b8541f);
+  border-radius: 999rpx;
+}
+
+/*题目列表容器：flex:1 自动占满上方区块之后的剩余高度*/
+.list-wrap {
+  flex: 1;
+  min-height: 0;          /* 允许在 flex 容器内正确滚动 */
+  padding: 0 30rpx;
+  box-sizing: border-box;
+}
+
+/*题目卡片*/
+.q-card {
+  background:#ffffff;
+  border-radius:16rpx;
+  padding:32rpx;
+  margin-bottom:24rpx;
+}
+.q-title {
+  font-size:28rpx;
+  line-height:1.6;
+  margin-bottom:12rpx;
+}
+.q-type {
+  display:inline-block;
+  font-size:22rpx;
+  color:#c89b68;
+  border:1rpx solid #c89b68;
+  border-radius:6rpx;
+  padding:4rpx 12rpx;
+}
+
+/*空状态*/
+.empty {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:120rpx 60rpx;
+}
+.empty-icon {
+  font-size:80rpx;
+  line-height:1;
+  margin-bottom:24rpx;
+}
+.empty-text {
+  font-size:28rpx;
+  color:#666;
+  margin-bottom:12rpx;
+}
+.empty-tip {
+  font-size:24rpx;
+  color:#999;
+  text-align:center;
+  line-height:1.6;
+}

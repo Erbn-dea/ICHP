@@ -1,0 +1,65 @@
+<!-- pages/my/favorite.wxml -->
+<view class="page">
+  <!-- 顶部 -->
+  <view class="nav-shell" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">←</view>
+      <text class="nav-title">我的收藏</text>
+      <text class="nav-count">{{total}} 项</text>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <!-- 收藏内容（分两组：非遗 / 体验路线） -->
+  <scroll-view class="list" scroll-y wx:elif="{{!empty}}">
+    <!-- 非遗项目 -->
+    <block wx:if="{{list.length}}">
+      <view class="group-title">非遗项目 · {{list.length}}</view>
+      <view class="item" wx:for="{{list}}" wx:key="id"
+            bindtap="goDetail" data-id="{{item.id}}">
+        <!-- 封面兜底：渐变底 + 名称首字 -->
+        <view class="cover">
+          <text>{{item.letter}}</text>
+        </view>
+        <view class="info">
+          <view class="row1">
+            <text class="name">{{item.name}}</text>
+            <text class="cat">{{item.category}}</text>
+          </view>
+          <text class="summary">{{item.summary}}</text>
+          <text class="meta" wx:if="{{item.level || item.region}}">{{item.level}} · {{item.region}}</text>
+        </view>
+        <view class="remove" catchtap="onRemove" data-id="{{item.id}}">✕</view>
+      </view>
+    </block>
+
+    <!-- 体验路线 -->
+    <block wx:if="{{routeList.length}}">
+      <view class="group-title">体验路线 · {{routeList.length}}</view>
+      <view class="item" wx:for="{{routeList}}" wx:key="id"
+            bindtap="goRouteDetail" data-id="{{item.id}}">
+        <view class="cover">
+          <text>{{item.letter}}</text>
+        </view>
+        <view class="info">
+          <view class="row1">
+            <text class="name">{{item.name}}</text>
+            <text class="cat">{{item.category}}</text>
+          </view>
+          <text class="summary">{{item.summary}}</text>
+          <text class="meta" wx:if="{{item.duration || item.distance}}">{{item.duration}} · {{item.distance}}</text>
+        </view>
+        <view class="remove" catchtap="onRemoveRoute" data-id="{{item.id}}">✕</view>
+      </view>
+    </block>
+  </scroll-view>
+
+  <!-- 空态 -->
+  <view class="empty" wx:elif="{{!loading}}">
+    <text class="empty-icon">♡</text>
+    <text class="empty-text">还没有收藏任何内容</text>
+    <text class="empty-tip">去首页翻牌或浏览体验路线，收藏你喜欢的项目吧</text>
+  </view>
+</view>

@@ -1,0 +1,75 @@
+{
+  "BadRequest": {
+    "description": "参数错误（code=400），如缺少必填参数、id 非法",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "./schemas.json#/ErrorResponse"
+        },
+        "example": {
+          "code": 400,
+          "message": "参数错误",
+          "data": null
+        }
+      }
+    }
+  },
+  "Unauthorized": {
+    "description": "未登录 / 凭证缺失 / token 失效过期（code=401）",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "./schemas.json#/ErrorResponse"
+        },
+        "examples": {
+          "noToken": {
+            "summary": "未携带 token",
+            "value": {
+              "code": 401,
+              "message": "未登录或缺少访问凭证",
+              "data": null
+            }
+          },
+          "invalidToken": {
+            "summary": "token 失效或过期",
+            "value": {
+              "code": 401,
+              "message": "登录状态已失效，请重新登录",
+              "data": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "NotFound": {
+    "description": "资源不存在（code=404），也可能是路由未匹配（接口不存在）",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "./schemas.json#/ErrorResponse"
+        },
+        "example": {
+          "code": 404,
+          "message": "未找到该非遗项目",
+          "data": null
+        }
+      }
+    }
+  },
+  "ServerError": {
+    "description": "服务器内部错误（code=500）",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "./schemas.json#/ErrorResponse"
+        },
+        "example": {
+          "code": 500,
+          "message": "服务器内部错误",
+          "data": null
+        }
+      }
+    }
+  }
+}

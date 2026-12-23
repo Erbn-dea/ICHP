@@ -1,0 +1,73 @@
+{
+  "lazyCodeLoading": "requiredComponents",
+  "pages": [
+    "pages/index/index",
+    "pages/route/route",
+    "pages/question/question",
+    "pages/mine/mine",
+    "pages/detail/detail",
+    "pages/question/detail",
+    "pages/question/wrong",
+    "pages/question/quiz",
+    "pages/question/challenge",
+    "pages/my/favorite",
+    "pages/my/record",
+    "pages/my/achievement",
+    "pages/my/setting",
+    "pages/my/profile",
+    "pages/auth/login",
+    "pages/note/note",
+    "pages/route/detail",
+    "pages/route/map",
+    "pages/route/nearby",
+    "pages/search/search"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#f8efde",
+    "navigationBarTitleText": "非遗小百科",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#666666",
+    "selectedColor": "#d81e06",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "iconPath": "images/index.png",
+        "selectedIconPath": "images/index-change.png",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/route/route",
+        "iconPath": "images/icon-route.png",
+        "selectedIconPath": "images/icon-route-change.png",
+        "text": "路线"
+      },
+      {
+        "pagePath": "pages/question/question",
+        "iconPath": "images/icon-quiz.png",
+        "selectedIconPath": "images/icon-quiz-change.png",
+        "text": "题库"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "iconPath": "images/icon-favorite.png",
+        "selectedIconPath": "images/icon-favorite-change.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于展示附近非遗路线和点位"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ]
+}
